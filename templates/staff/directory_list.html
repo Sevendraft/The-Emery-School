@@ -1,0 +1,54 @@
+{% extends "staff/base.html" %}
+{% block title %}{{ 'Teaching' if kind == 'teaching' else 'Non-teaching' }} staff | The Emery College{% endblock %}
+{% block content %}
+<div class="mb-7">
+  <p class="kicker">STAFF DIRECTORY</p>
+  <h1>{{ 'Teaching staff' if kind == 'teaching' else 'Non-teaching staff' }}</h1>
+  <p class="text-muted">{{ members|length }} staff member{{ 's' if members|length != 1 }}.
+    {% if kind == 'teaching' %}College lecturers and school teachers with their ranks, departments and current assignments.{% else %}Administrative, registry, committee, finance and support roles.{% endif %}
+    <a class="underline" href="{{ url_for('review.directory') }}">← Back to directory</a>
+    {% if kind == 'teaching' %} · <a class="underline" href="{{ url_for('review.directory_non_teaching') }}">Non-teaching ({{ non_teaching_count }})</a>{% else %} · <a class="underline" href="{{ url_for('review.directory_teaching') }}">Teaching</a>{% endif %}
+  </p>
+</div>
+
+{% if kind == 'teaching' %}
+<div class="bg-white border border-line rounded-xl overflow-x-auto">
+<table class="w-full text-sm">
+<thead><tr class="bg-pine-50 text-left"><th class="p-3">Name</th><th class="p-3">Role</th><th class="p-3">Rank</th><th class="p-3">Department</th><th class="p-3">Designation</th><th class="p-3">Email</th><th class="p-3">Assignments</th><th class="p-3"></th></tr></thead>
+<tbody>
+{% for m in members %}
+{% if m.role == 'lecturer' %}{% set p = hr_profiles.get(m.id) %}{% set load = college_load.get(m.id, 0) %}{% set mods = lecturer_modules.get(m.id, []) %}
+{% else %}{% set p = teacher_profiles.get(m.id) %}{% set load = school_load.get(m.id, 0) %}{% set mods = [] %}{% endif %}
+<tr class="border-t border-line align-top">
+<td class="p-3"><b>{{ p.full_name if p else m.display_name }}</b>{% if p and p.full_name %}<br><span class="text-xs text-muted">{{ m.email }}</span>{% endif %}</td>
+<td class="p-3">{{ role_labels.get(m.role, m.role) }}</td>
+<td class="p-3">{{ p.rank if p else '—' }}</td>
+<td class="p-3">{{ p.department if p else '—' }}</td>
+<td class="p-3">{{ p.designation if p else '—' }}</td>
+<td class="p-3">{{ m.email }}</td>
+<td class="p-3">{{ load }}{% if mods %}<br><span class="text-xs text-muted">{{ mods|join(', ') }}</span>{% endif %}</td>
+<td class="p-3">{% if g.staff.role in ['human_resources','system_admin'] and m.role != 'school_teacher' %}<a class="underline" href="{{ url_for('central_admin.hr_profile', staff_id=m.id) }}">Profile</a>{% elif g.staff.role == 'school_registry' and m.role == 'school_teacher' %}<a class="underline" href="{{ url_for('school_system.teacher_profile', staff_id=m.id) }}">Profile</a>{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="8" class="p-6 text-center text-muted">No teaching staff yet.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% else %}
+<div class="bg-white border border-line rounded-xl overflow-x-auto">
+<table class="w-full text-sm">
+<thead><tr class="bg-pine-50 text-left"><th class="p-3">Name</th><th class="p-3">Role</th><th class="p-3">Department</th><th class="p-3">Designation</th><th class="p-3">Email</th><th class="p-3"></th></tr></thead>
+<tbody>
+{% for m in members %}{% set p = hr_profiles.get(m.id) %}
+<tr class="border-t border-line align-top">
+<td class="p-3"><b>{{ p.full_name if p else m.display_name }}</b>{% if p and p.full_name %}<br><span class="text-xs text-muted">{{ m.email }}</span>{% endif %}</td>
+<td class="p-3">{{ role_labels.get(m.role, m.role) }}</td>
+<td class="p-3">{{ p.department if p else '—' }}</td>
+<td class="p-3">{{ p.designation if p else '—' }}</td>
+<td class="p-3">{{ m.email }}</td>
+<td class="p-3">{% if g.staff.role in ['human_resources','system_admin'] %}<a class="underline" href="{{ url_for('central_admin.hr_profile', staff_id=m.id) }}">Profile</a>{% endif %}</td>
+</tr>
+{% else %}<tr><td colspan="6" class="p-6 text-center text-muted">No non-teaching staff yet.</td></tr>{% endfor %}
+</tbody></table>
+</div>
+{% endif %}
+{% include "_pagination.html" %}
+{% endblock %}

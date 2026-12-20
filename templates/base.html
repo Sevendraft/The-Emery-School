@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% set is_school_site = request.path.startswith('/school') %}
+{% set site_name = 'The Emery School International' if is_school_site else 'The Emery College' %}
+<title>{% block title %}{{ site_name }}{% endblock %}</title>
+<meta name="description" content="{{ 'The Emery School International — British-curriculum preschool and primary education with a global outlook.' if is_school_site else 'The Emery College — higher education programmes in Accra, Ghana, with a growing international presence.' }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site_name }}">
+<meta property="og:description" content="{{ 'British-curriculum preschool and primary education, part of a growing international network of schools and colleges.' if is_school_site else 'Higher education programmes in Accra, Ghana, part of a growing international network of schools and colleges.' }}">
+<meta property="og:image" content="{{ url_for('static', filename='img/classroom.png', _external=True) }}">
+<meta property="og:image:alt" content="Students learning at The Emery College, Accra">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ site_name }}">
+<meta name="twitter:description" content="{{ 'British-curriculum preschool and primary education, part of a growing international network of schools and colleges.' if is_school_site else 'Higher education programmes in Accra, Ghana, part of a growing international network of schools and colleges.' }}">
+<meta name="twitter:image" content="{{ url_for('static', filename='img/classroom.png', _external=True) }}">
+<link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>document.documentElement.classList.add('js')</script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        pine: {50:'#faf6f7', 100:'#f4e8eb', 200:'#ead1d7', 300:'#d9a4ae', 400:'#d296a2',
+               500:'#c98795', 600:'#b76f80', 700:'#8e5361', 800:'#5c3c44', 900:'#343434',
+               950:'#252525'},
+        gold: {100:'#faf0f2', 400:'#e7bbc3', 500:'#d9a4ae', 600:'#c98795'},
+        mint: {50:'#f8fcfa', 100:'#eff9f6', 200:'#dff2ec', 300:'#cde9df'},
+        ink:'#343434', body:'#555b59', muted:'#747a77', line:'#e8e8e5', cream:'#f8fcfa',
+      },
+      fontFamily: {
+        serif:['"Libre Baskerville"','Georgia','serif'],
+        sans:['Inter','-apple-system','Segoe UI','Roboto','Helvetica Neue','Arial','sans-serif'],
+      },
+    }
+  }
+}
+</script>
+<style>
+body { font-family: Inter, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+       font-size: 16px; line-height: 1.65; color: #43564e; background: #fff; }
+h1, h2, h3, h4 { font-family: "Libre Baskerville", Georgia, serif;
+                 color: #343434; line-height: 1.28; margin: 0 0 .6em; font-weight: 700; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.5rem, 2.8vw, 2.1rem); }
+h3 { font-size: 1.2rem; }
+p { margin: 0 0 1em; }
+a { color: #b76f80; }
+a:hover { color: #8e5361; text-decoration: underline; }
+::selection { background: #cfa653; color: #0b241d; }
+
+/* institutional look — square corners throughout */
+*, *::before, *::after { border-radius: 0 !important; }
+img { border-radius: 0 !important; }
+
+/* ---------- scroll reveal (only when JS is running) ---------- */
+.js .reveal, .js .panel, .js .form-card {
+  opacity: 0; transform: translateY(20px);
+  transition: opacity .65s cubic-bezier(.22,.61,.36,1), transform .65s cubic-bezier(.22,.61,.36,1);
+}
+.js .reveal.visible, .js .panel.visible, .js .form-card.visible {
+  opacity: 1; transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal, .js .panel, .js .form-card { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- header ---------- */
+.site-header { transition: box-shadow .25s ease, background .25s ease; }
+.site-header.scrolled { box-shadow: 0 6px 24px rgba(11,36,29,.10); }
+.nav-link { position: relative; }
+.nav-link::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 6px;
+  height: 2px; background: #cfa653; transform: scaleX(0); transform-origin: left;
+  transition: transform .25s ease; }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+
+/* programmes dropdown */
+.has-dropdown:hover .dropdown-panel,
+.has-dropdown:focus-within .dropdown-panel { opacity: 1; visibility: visible; transform: translateY(0); }
+.dropdown-panel { opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+
+/* ---------- numbered process steps ---------- */
+.steps-wrap { counter-reset: step; }
+.step-num::before {
+  counter-increment: step; content: counter(step);
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  background: #14332a; color: #cfa653;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ---------- badges & markers ---------- */
+.badge-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.progress li.done::before {
+  content: "✓"; flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: #cfa653; color: #0b241d; font-size: .85rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.progress li.todo::before {
+  content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e3e8e5;
+}
+.checklist li::before {
+  content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: #cfa653; color: #0b241d; font-size: .75rem;
+  display: flex; align-items: center; justify-content: center; margin-top: 2px;
+}
+.topbar-contact span::before {
+  content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: #cfa653; margin-right: 7px; vertical-align: 1px;
+}
+.footer-contact li::before {
+  content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%;
+  background: #cfa653; margin-top: 8px;
+}
+
+/* ---------- form controls (WTForms renders bare inputs) ---------- */
+.field input:not([type=checkbox]):not([type=file]),
+.field select,
+.field textarea {
+  width: 100%; padding: 11px 13px; font: inherit; color: #1c2b25; background: #fff;
+  border: 1px solid #d6ddd9; border-radius: 12px;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: none; border-color: #3a6854; box-shadow: 0 0 0 3px rgba(58,104,84,.15);
+}
+.field input[type=file] {
+  width: 100%; padding: 10px; font-size: .9rem;
+  border: 1.5px dashed #bfd8c9; border-radius: 12px; background: #f0fbf7;
+}
+.check input[type=checkbox] { margin-top: 5px; width: 17px; height: 17px; accent-color: #3a6854; }
+
+.form-card > h2 { display: flex; align-items: center; gap: 12px; }
+.form-card > h2::before { content: ""; width: 32px; height: 3px; background: #cfa653; flex: none; }
+.panel + .panel { margin-top: 22px; }
+.form-card + .form-card { margin-top: 26px; }
+
+/* section kicker */
+.kicker { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+          color: #a97e2f; margin-bottom: 10px; }
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/navigation.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/institutional.css') }}">
+</head>
+<body>
+<a class="em-skip-link" href="#main-content">Skip to main content</a>
+
+<div class="em-brand-rule" aria-hidden="true"></div>
+
+{% block site_header %}
+<div class="em-utility-bar">
+  <div class="em-header-inner em-utility-inner">
+    <div class="em-utility-contact">
+      <span>Audu Road, East Legon Hills, Accra</span>
+      <a href="tel:+233500693889">+233 50 069 3889</a>
+      <a href="mailto:edu@theemeryschool.com">edu@theemeryschool.com</a>
+    </div>
+    <nav class="em-utility-links" aria-label="Portal access">
+      <a href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Applicants</a>
+      <a href="{{ url_for('portal.login') }}" target="_blank" rel="noopener noreferrer">Student Portal</a>
+      <a href="{{ url_for('lms.login') }}" target="_blank" rel="noopener noreferrer">EMS</a>
+      <a href="{{ url_for('review.login') }}" target="_blank" rel="noopener noreferrer">Staff &amp; Registry</a>
+    </nav>
+  </div>
+</div>
+<header class="site-header em-site-header">
+  <div class="em-header-inner em-main-header">
+    <a class="em-brand" href="{{ url_for('public.home') }}" aria-label="{{ site_name }} home">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ site_name }} crest">
+      <span class="em-brand-copy"><strong>{{ site_name }}</strong><small>{{ 'Preschool &amp; Primary' if is_school_site else 'Higher Education' }}</small></span>
+    </a>
+    <nav class="em-primary-nav" aria-label="Main navigation">
+      <a href="{{ url_for('public.home') }}" class="em-nav-link {{ 'is-current' if request.endpoint == 'public.home' else '' }}">Home</a>
+      <div class="em-nav-group">
+        <button type="button" class="em-nav-link em-nav-trigger" aria-expanded="false" aria-haspopup="true">About <span class="em-chevron"></span></button>
+        <div class="em-nav-menu">
+          <a href="{{ url_for('public.about') }}">Institutional overview</a>
+          <a href="{{ url_for('public.founder') }}">About the Founder</a>
+          <a href="{{ url_for('public.visit') }}">Visit the campus</a>
+          <a href="{{ url_for('public.student_life') }}">Student life</a>
+          <a href="{{ url_for('public.contact') }}">Contact</a>
+        </div>
+      </div>
+      <div class="em-nav-group">
+        <button type="button" class="em-nav-link em-nav-trigger" aria-expanded="false" aria-haspopup="true">Study <span class="em-chevron"></span></button>
+        <div class="em-nav-menu">
+          <span class="em-menu-heading">The Emery College</span>
+          <a href="{{ url_for('public.college') }}">College overview</a>
+          <a href="{{ url_for('public.programme_directory') }}">All programmes</a>
+          {% for p in ['WDD','FSD','CNI','CMR','DAM','CDF'] %}<a href="{{ url_for('public.programme', code=p) }}">{{ p }}</a>{% endfor %}
+        </div>
+      </div>
+      <div class="em-nav-group">
+        <button type="button" class="em-nav-link em-nav-trigger" aria-expanded="false" aria-haspopup="true">Admissions <span class="em-chevron"></span></button>
+        <div class="em-nav-menu">
+          <a href="{{ url_for('public.admissions') }}">How to apply</a>
+          <a href="{{ url_for('public.requirements') }}">Entry requirements</a>
+          <a href="{{ url_for('public.fees') }}">Fees &amp; payment</a>
+          <a href="{{ url_for('public.international') }}">International applicants</a>
+          <a href="{{ url_for('public.handbook') }}">Student handbook</a>
+          <a href="{{ url_for('public.academic_calendar') }}">Academic calendar</a>
+          <a href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Track an application</a>
+        </div>
+      </div>
+      <a href="{{ url_for('public.news') }}" class="em-nav-link {{ 'is-current' if request.endpoint in ['public.news','public.events'] else '' }}">News &amp; events</a>
+      <a href="{{ url_for('public.contact') }}" class="em-nav-link">Contact</a>
+    </nav>
+    <div class="em-header-actions">
+      <a class="em-search-link" href="{{ url_for('public.site_search') }}" aria-label="Search website">Search</a>
+      <a class="em-apply-button" href="{{ url_for('apply') }}">Apply now <span aria-hidden="true">→</span></a>
+      <button id="nav-toggle" class="em-mobile-toggle" type="button" aria-label="Open navigation" aria-controls="mobile-nav" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div id="mobile-nav" class="em-mobile-nav" hidden>
+    <a href="{{ url_for('public.home') }}">Home</a>
+    <details><summary>About</summary><a href="{{ url_for('public.about') }}">Institutional overview</a><a href="{{ url_for('public.founder') }}">About the Founder</a><a href="{{ url_for('public.visit') }}">Visit the campus</a><a href="{{ url_for('public.student_life') }}">Student life</a><a href="{{ url_for('public.contact') }}">Contact</a></details>
+    <details><summary>Study</summary><a href="{{ url_for('public.college') }}">The Emery College</a><a href="{{ url_for('public.programme_directory') }}">College programmes</a></details>
+    <details><summary>Admissions</summary><a href="{{ url_for('public.admissions') }}">How to apply</a><a href="{{ url_for('public.requirements') }}">Entry requirements</a><a href="{{ url_for('public.fees') }}">Fees &amp; payment</a><a href="{{ url_for('public.academic_calendar') }}">Academic calendar</a><a href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Track an application</a></details>
+    <a href="{{ url_for('public.news') }}">News &amp; events</a><a href="{{ url_for('public.contact') }}">Contact</a><a href="{{ url_for('public.site_search') }}">Search the website</a>
+    <div class="em-mobile-portals"><a href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Applicant portal</a><a href="{{ url_for('portal.login') }}" target="_blank" rel="noopener noreferrer">College Student Portal</a><a href="{{ url_for('review.login') }}" target="_blank" rel="noopener noreferrer">Staff portal</a></div>
+    <a class="em-mobile-apply" href="{{ url_for('apply') }}">Apply now</a>
+  </div>
+</header>
+{% endblock %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+var navToggle = document.getElementById('nav-toggle');
+var mobileNav = document.getElementById('mobile-nav');
+if (navToggle && mobileNav) navToggle.addEventListener('click', function () {
+  var open = this.getAttribute('aria-expanded') !== 'true';
+  this.setAttribute('aria-expanded', String(open));
+  this.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+  mobileNav.hidden = !open;
+  document.body.classList.toggle('em-menu-open', open);
+});
+document.querySelectorAll('.em-nav-trigger').forEach(function (trigger) {
+  trigger.addEventListener('click', function () {
+    var willOpen = this.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('.em-nav-trigger').forEach(function (other) {
+      other.setAttribute('aria-expanded', 'false');
+      other.parentElement.classList.remove('is-open');
+    });
+    if (willOpen) {
+      this.setAttribute('aria-expanded', 'true');
+      this.parentElement.classList.add('is-open');
+    }
+  });
+});
+document.addEventListener('click', function (event) {
+  if (!event.target.closest('.em-nav-group')) document.querySelectorAll('.em-nav-trigger').forEach(function (trigger) {
+    trigger.setAttribute('aria-expanded', 'false'); trigger.parentElement.classList.remove('is-open');
+  });
+});
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape') {
+    document.querySelectorAll('.em-nav-trigger').forEach(function (trigger) {
+      trigger.setAttribute('aria-expanded', 'false'); trigger.parentElement.classList.remove('is-open');
+    });
+    if (navToggle && mobileNav && !mobileNav.hidden) { mobileNav.hidden = true; navToggle.setAttribute('aria-expanded', 'false'); document.body.classList.remove('em-menu-open'); }
+  }
+});
+var header = document.querySelector('.site-header');
+function onScroll() { if (header) header.classList.toggle('scrolled', window.scrollY > 8); }
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+// scroll reveal — panels and form cards animate in as they enter view
+if ('IntersectionObserver' in window) {
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+  document.querySelectorAll('.reveal, .panel, .form-card').forEach(function (el) { io.observe(el); });
+} else {
+  document.querySelectorAll('.reveal, .panel, .form-card').forEach(function (el) { el.classList.add('visible'); });
+}
+});
+</script>
+
+{% block hero %}{% endblock %}
+
+<main id="main-content" tabindex="-1" class="w-full max-w-[1160px] mx-auto px-6 pt-[30px] pb-16 md:pt-11 {% block main_class %}{% endblock %}">
+  {% for m in get_flashed_messages() %}
+    <div class="rounded-[10px] px-[18px] py-[13px] mb-[18px] text-[15px] border font-medium {% if m.category == 'error' %}bg-[#fbeaea] border-[#f0c9c9] text-[#a12424]{% elif m.category == 'success' %}bg-[#e7f5ec] border-[#bfe3cc] text-[#146c3f]{% elif m.category == 'warning' %}bg-[#fdf3e0] border-[#ecd9ac] text-[#8a5a10]{% else %}bg-[#e8f0f7] border-[#c3d8ec] text-[#2c567e]{% endif %}">{{ m }}</div>
+  {% endfor %}
+  {% block body %}{% endblock %}
+</main>
+
+{% block site_footer %}
+<footer class="bg-pine-950 text-pine-300">
+  <div class="w-full max-w-[1160px] mx-auto px-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1.1fr] gap-9 pt-14 pb-10">
+      <div>
+        <div class="flex gap-3.5 items-start mb-3.5">
+          <img class="w-[46px] h-[52px] object-contain" src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+          <div>
+            <div class="font-serif text-[1.15rem] text-white font-bold">The Emery College</div>
+            <div class="text-[11.5px] tracking-[0.14em] uppercase text-gold-400 font-bold">Higher Education</div>
+          </div>
+        </div>
+        <p class="text-[15px]">The Emery College is a higher-education institution in Accra, Ghana, part of a growing international network of schools and colleges.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-sans text-[13px] tracking-[0.12em] uppercase mb-4">The Emery College</h4>
+        <ul class="list-none m-0 p-0">
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.programme_directory') }}">Browse all programmes</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.admissions') }}">Admissions</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.handbook') }}">Student Handbook</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.student_life') }}">Student Life</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('apply') }}">Apply Now</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-sans text-[13px] tracking-[0.12em] uppercase mb-4">Information</h4>
+        <ul class="list-none m-0 p-0">
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.about') }}">About Us</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.requirements') }}">Entry Requirements</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.fees') }}">Fees &amp; Payment</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.international') }}">International Applicants</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.visit') }}">Visit Campus</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.academic_calendar') }}">Academic Calendar</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.news') }}">News</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.academics') }}">Academics</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.research') }}">Research</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.library') }}">Library &amp; Resources</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.careers') }}">Careers</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.alumni') }}">Alumni</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-sans text-[13px] tracking-[0.12em] uppercase mb-4">Portals</h4>
+        <ul class="list-none m-0 p-0">
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Track your application</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('applicant.register') }}">Create applicant account</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('applicant.forgot') }}">Reset applicant password</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('portal.login') }}" target="_blank" rel="noopener noreferrer">Student Portal sign-in</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('lms.login') }}" target="_blank" rel="noopener noreferrer">EMS sign-in</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('portal.forgot') }}">Student password reset</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('review.login') }}" target="_blank" rel="noopener noreferrer">Staff sign-in</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-sans text-[13px] tracking-[0.12em] uppercase mb-4">Contact</h4>
+        <ul class="footer-contact list-none m-0 p-0">
+          <li class="flex gap-2.5 items-start mb-[9px] text-[15px]">Audu Road, East Legon Hills, Accra, Ghana</li>
+          <li class="flex gap-2.5 items-start mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white" href="tel:+233500693889">+233 50 069 3889</a></li>
+          <li class="flex gap-2.5 items-start mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white" href="mailto:edu@theemeryschool.com">edu@theemeryschool.com</a></li>
+          <li class="flex gap-2.5 items-start text-[15px]"><a class="text-pine-300 hover:text-white" href="{{ url_for('public.contact') }}">Send us a message</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-pine-800 py-7 mb-2 grid md:grid-cols-[1fr_1fr] gap-5 items-center">
+      <div><h4 class="text-white font-sans text-[13px] tracking-[0.12em] uppercase mb-2">Institutional updates</h4><p class="text-pine-300 text-sm m-0">Receive occasional College news and announcements. You can request removal from the mailing list.</p></div>
+      <form method="post" action="{{ url_for('institutional.newsletter') }}" class="flex flex-wrap gap-2 items-center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="email" required placeholder="Your email address" class="min-w-0 flex-1 p-3 text-ink">
+        <label class="text-pine-300 text-xs flex items-center gap-2 w-full"><input type="checkbox" name="consent" value="yes" required> I agree to receive institutional updates.</label>
+        <button type="submit" class="bg-gold-500 text-pine-950 font-bold px-5 py-3">Subscribe</button>
+      </form>
+    </div>
+    <div class="border-t border-pine-800 py-[18px] flex justify-between gap-3.5 flex-wrap text-[13px] text-pine-400">
+      <span>&copy; {{ current_year }} The Emery College. All rights reserved.</span>
+      <span>Opening branches across the globe</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+</body>
+</html>

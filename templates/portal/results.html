@@ -1,0 +1,100 @@
+{% extends "portal/base.html" %}
+{% block title %}My results | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+
+<div class="flex items-center justify-between gap-4 flex-wrap mb-6">
+  <div>
+    <h1 class="mb-1">Academic record</h1>
+    <p class="text-muted m-0">Official statement of results &middot; {{ s.index_number }}</p>
+  </div>
+  <button onclick="window.print()" class="no-print inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-pine-800 text-white font-sans font-bold text-[14px] border-0 cursor-pointer hover:bg-pine-700">Print / save PDF</button>
+</div>
+
+<div class="max-w-[860px] mx-auto bg-white border-2 border-pine-800 p-8 md:p-10 shadow-[0_10px_40px_rgba(11,36,29,0.12)]">
+  <div class="text-center border-b-2 border-pine-800 pb-6 mb-6">
+    <img class="w-[64px] h-[72px] object-contain mx-auto mb-3" src="{{ url_for('static', filename='img/logo.png') }}" alt="">
+    <div class="font-serif text-[1.5rem] font-bold text-pine-900">THE EMERY COLLEGE</div>
+    <div class="text-[12.5px] tracking-[0.14em] uppercase text-gold-600 font-bold">Audu Road, East Legon Hills, Accra, Ghana</div>
+    <div class="text-[15px] font-bold text-pine-900 mt-4">STATEMENT OF RESULTS</div>
+    <div class="text-[13px] text-muted">Intake {{ s.intake_year }} &middot; {{ programme.name }}</div>
+  </div>
+
+  <table class="w-full border-collapse text-[14.5px] mb-8">
+    <tbody>
+      <tr><td class="py-1.5 pr-4 text-muted w-[160px]">Name</td><td class="py-1.5 font-bold text-ink">{{ s.full_name }}</td></tr>
+      <tr><td class="py-1.5 pr-4 text-muted">Index number</td><td class="py-1.5 font-bold text-ink">{{ s.index_number }}</td></tr>
+      <tr><td class="py-1.5 pr-4 text-muted">Programme</td><td class="py-1.5 font-bold text-ink">{{ programme.name }}</td></tr>
+      <tr><td class="py-1.5 pr-4 text-muted">Intake year</td><td class="py-1.5 font-bold text-ink">{{ s.intake_year }}</td></tr>
+    </tbody>
+  </table>
+
+  {% for sem, items in terms %}
+  <h3 class="text-[1.05rem] mb-2 mt-6">Semester {{ sem }}</h3>
+  <table class="w-full border-collapse text-[14px] mb-4">
+    <thead>
+      <tr class="border-b-2 border-pine-800 text-left">
+        <th class="py-2 pr-3">Code</th><th class="py-2 pr-3">Course</th>
+        <th class="py-2 pr-3 text-right">Cr</th><th class="py-2 pr-3 text-right">Mark</th>
+        <th class="py-2 pr-3">Grade</th><th class="py-2">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e, m in items %}
+      <tr class="border-b border-line">
+        <td class="py-2 pr-3 font-semibold">{{ m.code }}</td>
+        <td class="py-2 pr-3">{{ m.title }}</td>
+        <td class="py-2 pr-3 text-right">{{ m.credits }}</td>
+        <td class="py-2 pr-3 text-right">{% if e.approved_at %}{{ e.mark }}{% else %}—{% endif %}</td>
+        <td class="py-2 pr-3 font-bold">{% if e.approved_at %}{{ e.grade }}{% else %}—{% endif %}</td>
+        <td class="py-2 text-[12.5px]">{% if e.approved_at %}<span class="text-[#146c3f] font-semibold">Approved</span>{% else %}<span class="text-muted">Pending release</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted text-center py-6">No courses registered yet.</p>
+  {% endfor %}
+
+  <table class="w-full border-collapse text-[14.5px] mt-6">
+    <tbody>
+      <tr class="border-t-2 border-pine-800">
+        <td class="py-3 font-bold text-pine-900">Credits passed</td>
+        <td class="py-3 text-right font-bold text-pine-900">{{ passed }}{% if required_credits is not none %} of {{ required_credits }}{% endif %}</td>
+      </tr>
+      <tr>
+        <td class="py-2 font-bold text-pine-900">CGPA</td>
+        <td class="py-2 text-right font-bold text-pine-900">{{ cgpa if cgpa is not none else "—" }}</td>
+      </tr>
+      {% if classification %}
+      <tr>
+        <td class="py-2 font-bold text-pine-900">Classification</td>
+        <td class="py-2 text-right font-bold text-pine-900">{{ classification }}</td>
+      </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <div class="grid grid-cols-2 gap-10 mt-14 text-[13px] text-muted">
+    <div class="border-t border-pine-800 pt-2">Registrar's signature &amp; date</div>
+    <div class="border-t border-pine-800 pt-2">Student's signature &amp; date</div>
+  </div>
+
+  <p class="text-center text-[12px] text-muted mt-8">This is a system-generated statement of results from The Emery College student portal.
+  Verify its authenticity by quoting the index number {{ s.index_number }} to the Registry.</p>
+</div>
+
+{% if failed_modules %}<section class="no-print max-w-[860px] mx-auto bg-white border border-line p-5 mt-5"><h2 class="text-lg">Resit applications</h2><p class="text-sm text-muted">You may request a resit for an approved failed course. Registry must review and approve the request.</p>{% for e, m in failed_modules %}<form method="post" action="{{ url_for('college_academics.student_resit_request') }}" class="border-t py-3 grid md:grid-cols-[1fr_2fr_auto] gap-3 items-end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="module_id" value="{{ m.id }}"><div><b>{{ m.code }} · {{ m.title }}</b><div class="text-xs text-muted">Attempt {{ e.attempt }}</div></div><label class="text-sm">Resit academic term<select name="term_id" class="block border p-2 w-full"><option value="">Registry to assign later</option>{% for term in resit_terms %}<option value="{{ term.id }}">{{ term.year.name }} · Semester {{ term.semester }}</option>{% endfor %}</select></label><label class="text-sm">Reason (optional)<input name="reason" maxlength="500" class="block border p-2 w-full"></label><button class="institution-button institution-button--gold">Request resit</button></form>{% endfor %}</section>{% endif %}
+
+<div class="flex items-center justify-between gap-4 flex-wrap mt-5">
+  <p class="text-[13.5px] text-muted m-0">Need an official sealed transcript? <a class="text-pine-700 font-semibold" href="{{ url_for('portal.profile') }}">Request one from your profile</a> — the Registry will issue it.</p>
+  <p class="text-center mt-5 m-0"><a class="no-print text-pine-700 font-semibold" href="{{ url_for('portal.dashboard') }}">&larr; Back to dashboard</a></p>
+</div>
+
+<style>
+@media print {
+  .no-print, header, footer, .site-header, aside { display: none !important; }
+  body { background: #fff !important; }
+  main { padding: 0 !important; max-width: none !important; }
+}
+</style>
+{% endblock %}

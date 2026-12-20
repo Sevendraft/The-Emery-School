@@ -1,0 +1,14 @@
+{% extends 'school_portal/_auth_layout.html' %}
+{% block title %}Parent Sign In | The Emery School International{% endblock %}
+{% block heading %}Parent & Guardian Portal{% endblock %}
+{% block subtitle %}Stay connected with your child’s school journey{% endblock %}
+{% block auth_form %}
+<form method="post" autocomplete="on">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="field"><span>Email address</span><input type="email" name="email" autocomplete="email" placeholder="Enter your registered email" required autofocus></label>
+  <label class="field"><span>Password</span><div class="password-wrap"><input id="parent-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" type="button" data-password-toggle="parent-password" aria-label="Show password">Show</button></div></label>
+  <div class="form-options"><label class="remember"><input type="checkbox" name="remember_me"> Remember me</label><a class="text-link" href="{{ url_for('school_system.parent_forgot_password') }}">Forgot password?</a></div>
+  <button class="submit" type="submit">Sign in</button>
+</form>
+<p class="support">First time using the portal? <a href="{{ url_for('school_system.parent_register') }}">Create a parent account</a></p>
+{% endblock %}

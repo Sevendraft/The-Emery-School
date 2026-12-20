@@ -1,0 +1,60 @@
+{% extends "staff/base.html" %}
+{% block title %}School Enquiries | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>School Enquiries</h1>
+    <p class="text-muted m-0">{{ enquiries|length }} enrolment enquir{{ "y" if enquiries|length == 1 else "ies" }} &middot; The Emery School International</p>
+  </div>
+</div>
+
+<div class="bg-white border border-line rounded-xl overflow-x-auto shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+  <table class="w-full border-collapse text-[15px] data">
+    <thead><tr>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Reference</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Child</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Parent / Guardian</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Contact</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Interests</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Documents</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Received</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Status &amp; class</th>
+    </tr></thead>
+    <tbody>
+    {% for e in enquiries %}
+    <tr class="hover:bg-pine-50 align-top">
+      <td class="px-4 py-[13px] border-b border-line"><strong>{{ e.reference }}</strong></td>
+      <td class="px-4 py-[13px] border-b border-line">{{ e.child_name }}<br><span class="text-[13.5px] text-muted">Age {{ e.child_age }}</span></td>
+      <td class="px-4 py-[13px] border-b border-line">{{ e.parent_name }}<br><span class="text-[13.5px] text-muted">{{ e.parent_occupation or "" }}</span></td>
+      <td class="px-4 py-[13px] border-b border-line text-[14px]">
+        <a href="tel:{{ e.mobile }}">{{ e.mobile }}</a><br><a href="mailto:{{ e.email }}" class="text-[13.5px]">{{ e.email }}</a>
+        {% if e.contact_address %}<br><span class="text-[13px] text-muted">{{ e.contact_address }}</span>{% endif %}
+      </td>
+      <td class="px-4 py-[13px] border-b border-line text-[13.5px]">{{ e.interests|join(", ") if e.interests else "—" }}</td>
+      <td class="px-4 py-[13px] border-b border-line text-[13.5px]">
+        {% for d in e.documents or [] %}
+        <a class="block text-pine-700 font-semibold hover:underline" href="{{ url_for('review.enquiry_document', enq_id=e.id, idx=loop.index0) }}">{{ d.name }}</a>
+        {% else %}<span class="text-muted">—</span>{% endfor %}
+      </td>
+      <td class="px-4 py-[13px] border-b border-line text-[13.5px] whitespace-nowrap">{{ e.created_at.strftime("%d %b %Y") }}</td>
+      <td class="px-4 py-[13px] border-b border-line">
+        <form method="post" action="{{ url_for('review.enquiry_update', enq_id=e.id) }}" class="flex items-center gap-2 flex-wrap">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="status" class="text-[13px] font-semibold border border-line rounded-xl px-2 py-1.5 bg-white">
+            {% for s in ["new", "contacted", "enrolled", "closed"] %}
+            <option value="{{ s }}"{% if e.status == s %} selected{% endif %}>{{ s|capitalize }}</option>
+            {% endfor %}
+          </select>
+          <input type="text" name="class_placed" value="{{ e.class_placed or '' }}" placeholder="Class" class="text-[13px] border border-line rounded-xl px-2 py-1.5 w-[110px]">
+          <button class="text-[12.5px] font-bold text-pine-800 border border-pine-700 rounded-xl px-2.5 py-1.5 bg-transparent cursor-pointer hover:bg-pine-50" type="submit">Save</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="px-4 py-[13px] border-b border-line"><div class="text-center py-11 px-5 text-muted border-[1.5px] border-dashed border-line rounded-xl bg-white">No school enquiries yet.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "staff/base.html" %}
+{% block title %}Timetable management | The Emery College{% endblock %}
+{% block content %}
+<h1>Timetable management</h1><p class="text-muted mb-6">Publish teaching sessions that appear in students’ portals.</p>
+<div class="bg-white border border-line p-6 mb-6">
+<h2 class="mt-0">Add a session</h2>
+<form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label>Course</label><select name="module_id" required>{% for m in modules %}<option value="{{ m.id }}">{{ m.code }} — {{ m.title }}</option>{% endfor %}</select></div>
+<div class="field"><label>Day</label><select name="day_of_week">{% for d in days %}<option value="{{ loop.index0 }}">{{ d }}</option>{% endfor %}</select></div>
+<div class="field"><label>Semester</label><select name="semester"><option value="1">Semester 1</option><option value="2">Semester 2</option></select></div>
+<div class="field"><label>Intake year (optional)</label><input name="intake_year" type="number" min="2020" max="2100" placeholder="All intakes"></div>
+<div class="field"><label>Start time</label><input type="time" name="start_time" required></div>
+<div class="field"><label>End time</label><input type="time" name="end_time" required></div>
+<div class="field md:col-span-2"><label>Venue / room</label><input name="venue" maxlength="100" required></div>
+<div><button class="px-5 py-2.5 bg-pine-700 text-white font-bold" type="submit">Publish session</button></div>
+</form></div>
+<div class="bg-white border border-line overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pine-50 text-left"><th class="p-3">Day</th><th class="p-3">Time</th><th class="p-3">Course</th><th class="p-3">Semester</th><th class="p-3">Venue</th><th class="p-3"></th></tr></thead><tbody>
+{% for slot in slots %}<tr class="border-t border-line"><td class="p-3">{{ days[slot.day_of_week] }}</td><td class="p-3">{{ slot.start_time }}–{{ slot.end_time }}</td><td class="p-3">{{ slot.module.code }} — {{ slot.module.title }}</td><td class="p-3">{{ slot.semester }}</td><td class="p-3">{{ slot.venue }}</td><td class="p-3"><form method="post" action="{{ url_for('learning.delete_timetable_slot',slot_id=slot.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-red-700 font-semibold" type="submit">Remove</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="p-6 text-center text-muted">No timetable sessions published.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

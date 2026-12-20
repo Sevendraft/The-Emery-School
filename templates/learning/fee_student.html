@@ -1,0 +1,135 @@
+{% extends "staff/base.html" %}
+{% block title %}Fees — {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>{{ s.full_name }}</h1>
+    <p class="text-muted m-0"><strong>{{ s.index_number }}</strong> &middot; Fee ledger &middot; Intake {{ s.intake_year }}</p>
+  </div>
+  <a class="underline font-semibold self-center" href="{{ url_for('finance.students') }}">Back to all students</a>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Total billed</div><div class="text-2xl font-bold text-pine-800 mt-1">GHS {{ '%.2f'|format(totals.charged) }}</div></div>
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Total paid</div><div class="text-2xl font-bold text-pine-800 mt-1">GHS {{ '%.2f'|format(totals.paid) }}</div></div>
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Outstanding</div><div class="text-2xl font-bold {% if totals.balance > 0 %}text-[#8a5a10]{% else %}text-pine-800{% endif %} mt-1">GHS {{ '%.2f'|format(totals.balance) }}</div></div>
+  <div class="bg-white border border-line rounded-xl p-5 flex items-center"><div>{% if totals.balance > 0 %}<span class="inline-flex items-center text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#fdf3e0] text-[#8a5a10] border border-[#ecd9ac] rounded-full whitespace-nowrap">Owing</span>{% elif totals.cleared %}<span class="inline-flex items-center text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#e7f5ec] text-[#146c3f] border border-[#bfe3cc] rounded-full whitespace-nowrap">Cleared</span>{% else %}<span class="inline-flex items-center text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-pine-50 text-muted border border-line rounded-full whitespace-nowrap">No charges</span>{% endif %}</div></div>
+</div>
+
+<div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mb-6" style="max-width:720px">
+  <h3 class="mt-0">Record a fee entry</h3>
+  {% if terms %}
+  <p class="text-sm text-muted">Charges bill a semester's fees. Payments are recorded when the student submits a bank receipt. Waivers clear a balance without payment.</p>
+  <form method="post" id="fee-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="field">
+        <label for="term_id">Academic term</label>
+        <select name="term_id" id="term_id" class="block border p-2 w-full" required>{% for term in terms %}<option value="{{ term.id }}">{{ term.year.name }} · Semester {{ term.semester }}</option>{% endfor %}</select>
+      </div>
+      <div class="field">
+        <label for="kind">Type</label>
+        <select name="kind" id="kind">
+          <option value="charge">Fee charged</option>
+          <option value="payment">Payment received</option>
+          <option value="waiver">Waiver / clear without payment</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="amount">Amount (GHS) <span class="text-[13.5px] text-muted" style="font-weight:400" id="amount-hint">required</span></label>
+        <input type="text" name="amount" id="amount" inputmode="decimal">
+      </div>
+      <div class="field payment-only" hidden>
+        <label for="payment_channel">Payment channel</label>
+        <select name="payment_channel" id="payment_channel">
+          <option value="">—</option>
+          <option>Bank deposit</option>
+          <option>Cash</option>
+          <option>Mobile Money</option>
+          <option>Banker's draft</option>
+        </select>
+      </div>
+      <div class="field payment-only" hidden>
+        <label for="receipt_number">Receipt number</label>
+        <input type="text" name="receipt_number" id="receipt_number" maxlength="80" placeholder="e.g. PAY-2026-0143">
+      </div>
+      <div class="field md:col-span-2">
+        <label for="note">Description / reason</label>
+        <input type="text" name="note" id="note" required maxlength="200" placeholder="e.g. Semester 1 tuition, or reason for waiver">
+      </div>
+    </div>
+    <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit">Review &amp; save entry</button>
+  </form>
+  {% else %}
+  <p class="text-muted">No academic terms are configured yet — ask an administrator to set up the academic year first.</p>
+  {% endif %}
+</div>
+
+{% for term in terms %}
+{% set a = accounts[term.id] %}
+<div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mb-6">
+  <div class="flex items-center justify-between gap-3 flex-wrap mb-3.5">
+    <h3 class="m-0">{{ term.year.name }} · Semester {{ term.semester }}</h3>
+    <div class="flex items-center gap-4 text-sm">
+      <span class="text-muted">Billed <b class="text-body">GHS {{ '%.2f'|format(a.charged) }}</b></span>
+      <span class="text-muted">Paid <b class="text-body">GHS {{ '%.2f'|format(a.paid) }}</b></span>
+      {% if a.credit > 0 %}<span class="text-muted">Credit <b class="text-body">GHS {{ '%.2f'|format(a.credit) }}</b></span>{% endif %}
+      {% if a.cleared %}<span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#e7f5ec] text-[#146c3f] border border-[#bfe3cc] rounded-full whitespace-nowrap">Cleared</span>
+      {% elif a.charged > 0 %}<span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#fdf3e0] text-[#8a5a10] border border-[#ecd9ac] rounded-full whitespace-nowrap">Owes GHS {{ '%.2f'|format(a.balance) }}</span>{% endif %}
+    </div>
+  </div>
+  {% if a.rows %}
+  <div class="bg-white border border-line rounded-xl overflow-x-auto" style="border:0;box-shadow:none">
+    <table class="w-full border-collapse text-[15px] data">
+      <thead><tr>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Date</th>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Type</th>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Description</th>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Payment details</th>
+        <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap num">Amount (GHS)</th>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Recorded by</th>
+      </tr></thead>
+      <tbody>
+      {% for r in a.rows %}
+      <tr class="hover:bg-pine-50">
+        <td class="px-4 py-[13px] border-b border-line align-top text-muted whitespace-nowrap">{{ r.created_at.strftime('%d %b %Y') }}</td>
+        <td class="px-4 py-[13px] border-b border-line align-top"><span class="inline-flex text-[11px] font-extrabold tracking-[0.06em] uppercase px-2 py-0.5 rounded-full border whitespace-nowrap {% if r.kind == 'charge' %}bg-pine-50 text-pine-800 border-line{% elif r.kind == 'payment' %}bg-[#e7f5ec] text-[#146c3f] border-[#bfe3cc]{% else %}bg-[#fdf3e0] text-[#8a5a10] border-[#ecd9ac]{% endif %}">{{ r.kind }}</span></td>
+        <td class="px-4 py-[13px] border-b border-line align-top">{{ r.note }}</td>
+        <td class="px-4 py-[13px] border-b border-line align-top text-[13.5px] text-muted">{% if r.kind == 'payment' %}{{ r.payment_channel or '—' }}{% if r.receipt_number %} · RCP {{ r.receipt_number }}{% endif %}{% else %}—{% endif %}</td>
+        <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums font-semibold">{{ '%.2f'|format(r.pesewas / 100) }}</td>
+        <td class="px-4 py-[13px] border-b border-line align-top text-[13.5px] text-muted">{{ r.recorded_by }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-muted">No entries for this term yet.</p>{% endif %}
+</div>
+{% endfor %}
+
+{% if unlinked_entries %}
+<section class="panel bg-white border border-line rounded-xl p-6 mb-5"><h3 class="mt-0">Historical entries without an academic-year link</h3><p class="text-sm text-muted">These records were created before term-based finance tracking. They remain visible for reconciliation and should be assigned to the correct academic year where records allow.</p>{% for n,a in legacy_accounts.items() %}<p class="text-sm">Semester {{ n }}: {{ a.rows|length }} entries · Charged GHS {{ '%.2f'|format(a.charged) }} · Paid GHS {{ '%.2f'|format(a.paid) }}</p>{% endfor %}</section>
+<section class="panel bg-white border border-line rounded-xl p-6 mb-5"><h3 class="mt-0">Assign historical entries to an academic year</h3>{% for sem,a in legacy_accounts.items() %}{% for entry in a.rows if entry.term_id is none %}<form method="post" action="{{ url_for('finance.assign_legacy_entry',student_id=s.id,entry_id=entry.id) }}" class="border-t py-3 grid md:grid-cols-[1fr_1fr_auto] gap-3 items-end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><div><b>{{ entry.kind|capitalize }} · GHS {{ '%.2f'|format(entry.pesewas/100) }}</b><p class="text-xs text-muted">Semester {{ entry.semester }} · {{ entry.note }} · {{ entry.created_at }}</p></div><label class="text-sm">Correct academic term<select name="term_id" required class="block border p-2 w-full">{% for t in terms if t.semester==entry.semester %}<option value="{{ t.id }}">{{ t.year.name }} · Semester {{ t.semester }}</option>{% endfor %}</select></label><button class="institution-button institution-button--gold">Assign term</button></form>{% endfor %}{% endfor %}</section>
+{% endif %}
+
+<script>
+(()=>{
+const form=document.getElementById('fee-form');if(!form)return;
+const kind=document.getElementById('kind'),amount=document.getElementById('amount'),hint=document.getElementById('amount-hint'),payFields=document.querySelectorAll('.payment-only'),channel=document.getElementById('payment_channel'),receipt=document.getElementById('receipt_number'),termSelect=document.getElementById('term_id'),note=document.getElementById('note');
+const KIND_LABEL={charge:'Fee charge',payment:'Payment',waiver:'Waiver'};
+function sync(){const k=kind.value,pay=k==='payment',waive=k==='waiver';payFields.forEach(f=>f.hidden=!pay);amount.disabled=waive;amount.required=!waive;hint.textContent=waive?'not required for waivers':'required';channel.required=pay;receipt.required=pay;}
+kind.addEventListener('change',sync);sync();
+form.addEventListener('submit',e=>{
+  const k=kind.value;
+  const termLabel=termSelect.options[termSelect.selectedIndex].text;
+  const lines=[KIND_LABEL[k]+' for {{ s.full_name }} ({{ s.index_number }})',
+    'Term: '+termLabel,
+    k==='waiver'?'Clears balance without payment':'Amount: GHS '+(amount.value||'0.00')];
+  if(note.value)lines.push('Note: '+note.value);
+  if(k==='payment'&&(channel.value||receipt.value))lines.push('Channel: '+(channel.value||'—')+' · Receipt: '+(receipt.value||'—'));
+  lines.push('','Save this entry?');
+  if(!confirm(lines.join('\n')))e.preventDefault();
+});
+})();
+</script>
+{% endblock %}

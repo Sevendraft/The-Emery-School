@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Student life | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Student life</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Student life</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">More than lectures — clubs, projects, support and what happens after you graduate.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-[22px]">
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Clubs &amp; activities</h2>
+    <p>Students run and join clubs throughout the year. Current interests include:</p>
+    <ul class="checklist list-none m-0 p-0 grid gap-2.5">
+      <li>Coding &amp; robotics club</li>
+      <li>Music &amp; performing arts</li>
+      <li>Art &amp; design society</li>
+      <li>Homework &amp; peer tutoring</li>
+      <li>Beading &amp; crafts (shared with school pupils)</li>
+    </ul>
+    <p class="text-muted text-[14.5px]">Club activities run alongside classes and are a good way to build the teamwork and portfolio material employers look for.</p>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Facilities</h2>
+    <ul class="checklist list-none m-0 p-0 grid gap-2.5">
+      <li>Computing labs for each programme</li>
+      <li>Library and quiet study spaces</li>
+      <li>Cafeteria and rest areas</li>
+      <li>Free student Wi-Fi across campus</li>
+      <li>Shared spaces with The Emery School International</li>
+    </ul>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Support services</h2>
+    <ul class="checklist list-none m-0 p-0 grid gap-2.5">
+      <li><strong>Registry</strong> — enrolment, transcripts, certificates and general queries</li>
+      <li><strong>Finance Office</strong> — fees, invoices and payment plans</li>
+      <li><strong>Lecturers</strong> — office hours and course support</li>
+      <li><strong>Student portal</strong> — results, fees, courses and announcements in one place</li>
+    </ul>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Careers &amp; employability</h2>
+    <p>Every programme is designed around entry-level roles in the Ghanaian job market — web development, software, networking, device repair, data and cybersecurity.</p>
+    <ul class="checklist list-none m-0 p-0 grid gap-2.5">
+      <li>Portfolio projects built into every course</li>
+      <li>Work attachment course in the final semester</li>
+      <li>CV and interview preparation through the Registry</li>
+      <li>Employer links and graduate tracking</li>
+    </ul>
+    <p class="text-muted text-[14.5px]">Graduates receive a professional certificate with their CGPA classification — Distinction, Merit, Credit or Pass.</p>
+  </div>
+</div>
+{% endblock %}

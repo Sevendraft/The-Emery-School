@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}About us | The Emery College{% endblock %}
+{% block hero %}
+<section class="institution-page-hero"><div class="institution-wrap"><p class="institution-eyebrow institution-eyebrow--dark"><a href="{{ url_for('public.home') }}">Home</a> / About the College</p><h1>Professional education. A global outlook.</h1><p>The Emery College is a higher-education institution based in Accra, Ghana, delivering professional and career-focused programmes in information technology and computing — with branches opening across the globe.</p></div></section>
+{% endblock %}
+{% block body %}
+<div class="institution-wrap institution-content-layout">
+  <main class="institution-content">
+    <section><h2>Who we are</h2><p>The Emery College is an independent higher-education institution based in Accra, Ghana. It provides professional and career-focused learning in information technology and computing, serving learners who want practical skills and clear routes into the world of work.</p><p>As part of a growing international network of schools and colleges, the College is opening branches across the globe, beginning in Accra.</p></section>
+    <section><h2>Our vision</h2><p>To be a trusted educational institution that nurtures capable, confident learners and prepares them to contribute meaningfully to their communities and the wider world.</p></section>
+    <section><h2>Our mission</h2><p>To provide supportive, accessible and purposeful education, helping learners build knowledge, practical skills and a foundation for lifelong development.</p></section>
+    <section><h2>Our values</h2><ul><li><strong>Care and respect:</strong> create a supportive environment where every learner is treated with dignity.</li><li><strong>Practical learning:</strong> connect knowledge to useful skills, experience and real-world application.</li><li><strong>Integrity:</strong> act honestly and responsibly in teaching, assessment and administration.</li><li><strong>Growth:</strong> encourage curiosity, confidence and continuous development.</li><li><strong>Community:</strong> work constructively with families, staff, learners and partners.</li></ul></section>
+    <section><h2>Our history</h2><p>The Emery College was established as the higher-education arm of the The Emery institutions, founded by Apostle Veronica Hadassah Jones through The Emery School International. The College extends that educational mission into professional education in computing and technology.</p><p><a href="{{ url_for('public.founder') }}">Read about our Founder, Apostle Veronica Hadassah Jones →</a></p></section>
+  </main>
+  <aside class="institution-aside"><p class="institution-eyebrow institution-eyebrow--dark">THE COLLEGE AT A GLANCE</p><h3>Higher education in Accra</h3><p><strong>The Emery College</strong><br>Professional and career-focused programmes in computing and technology.</p><p><strong>The Emery School International</strong><br>Preschool and primary education.</p><p><strong>Head office</strong><br>Audu Road, East Legon Hills, Accra, Ghana.</p><a href="{{ url_for('public.college') }}">Explore the College →</a><a href="{{ url_for('public.contact') }}">Contact the College →</a></aside>
+</div>
+{% endblock %}

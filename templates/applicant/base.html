@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block main_class %}em-portal-container{% endblock %}
+{% block site_header %}{% set portal_label = 'Applicant Portal' %}{% include "_portal_header.html" %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block body %}
+{% set ep = request.endpoint %}
+<div class="em-portal-layout">
+
+  <aside class="em-portal-sidebar">
+    <div class="em-portal-identity">
+      <div class="em-avatar">
+        {{ ((a.full_name if a is defined and a else user_email)|default("A"))[0]|upper }}
+      </div>
+      {% if a is defined and a %}
+      <div class="em-identity-details"><div class="em-identity-name">{{ a.full_name }}</div>
+      <div class="em-identity-meta">{{ a.reference }}</div>
+      <div class="em-identity-sub">{{ a.programme_code }} &middot; {{ a.qualification }}</div></div>
+      {% else %}
+      <div class="em-identity-details"><div class="em-identity-name">{{ user_email }}</div>
+      <div class="em-identity-sub">Applicant account</div></div>
+      {% endif %}
+    </div>
+
+    <nav class="em-portal-menu">
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'applicant.dashboard' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('applicant.dashboard') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>My application
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line text-body hover:bg-pine-50 hover:no-underline" href="{{ url_for('apply') }}">
+        <span class="w-1.5 h-1.5 bg-pine-300 inline-block"></span>New application
+      </a>
+      <form method="post" action="{{ url_for('applicant.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="w-full text-left flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold text-body hover:bg-pine-50 border-0 bg-transparent cursor-pointer" type="submit">
+          <span class="w-1.5 h-1.5 bg-pine-300 inline-block"></span>Sign out
+        </button>
+      </form>
+    </nav>
+  </aside>
+
+  <div class="em-portal-main">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

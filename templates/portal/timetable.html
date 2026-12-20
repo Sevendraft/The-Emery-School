@@ -1,0 +1,46 @@
+{% extends "portal/base.html" %}
+{% block title %}Timetable | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between gap-3 flex-wrap mb-1">
+  <h1 class="mb-0">Weekly timetable</h1>
+  {% if slots %}<a class="inline-flex items-center justify-center px-4 py-2 rounded-full bg-pine-700 text-white font-bold text-[13px] hover:bg-pine-600 hover:no-underline" href="{{ url_for('portal.timetable_print') }}" target="_blank" rel="noopener">Download / print</a>{% endif %}
+</div>
+<p class="text-muted m-0 mb-6">Published teaching sessions for your registered courses.</p>
+
+{% if not slots %}
+<p class="bg-white border border-line p-6 text-muted">No timetable sessions have been published for your courses yet. Sessions appear here once Registry publishes the weekly timetable.</p>
+{% else %}
+<div class="bg-white border border-line overflow-hidden">
+  <table class="w-full border-collapse text-[13px]">
+    <thead>
+      <tr class="bg-pine-800 text-white">
+        <th class="py-3 px-4 text-left text-[11.5px] uppercase tracking-[0.06em] w-28">Time</th>
+        {% for d in columns %}<th class="py-3 px-2 text-center text-[11.5px] uppercase tracking-[0.06em]">{{ day_names[d][:3] }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for start, end in time_rows %}
+      <tr class="border-t border-line {{ 'bg-pine-50/50' if loop.index is even }}">
+        <td class="py-2 px-4 font-bold text-pine-800 whitespace-nowrap align-top">
+          {{ start }}<span class="block text-[11px] font-normal text-muted">{{ end }}</span>
+        </td>
+        {% for d in columns %}
+          {% set slot = by_day.get(d, {}).get(start) %}
+          <td class="p-1.5 align-top border-l border-line">
+            {% if slot %}
+            <div class="bg-[#fdf6ec] border border-[#e8d5b5] rounded-md px-2.5 py-2 h-full">
+              <div class="font-extrabold text-pine-900 text-[12.5px] leading-tight">{{ slot.module.code }}</div>
+              <div class="text-[11.5px] text-body leading-snug mt-0.5">{{ slot.module.title }}</div>
+              <div class="text-[11px] text-muted mt-1">{{ slot.venue }} · Sem {{ slot.semester }}</div>
+            </div>
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="text-[13px] text-muted mt-4">Times are weekly recurring sessions. Check the Examinations page for exam dates and venues.</p>
+{% endif %}
+{% endblock %}

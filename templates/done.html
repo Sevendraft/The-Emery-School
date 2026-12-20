@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Application received | The Emery College{% endblock %}
+
+{% block body %}
+<div class="max-w-[780px] mx-auto text-center pt-[60px] pb-10">
+  <div class="w-[84px] h-[84px] mx-auto mb-5 rounded-full bg-pine-700 text-white text-[2.4rem] leading-[82px] shadow-[0_10px_30px_rgba(22,96,69,0.35)]">&#10003;</div>
+  <h1 class="mb-[0.3em]">Application received</h1>
+  <p class="text-muted max-w-[520px] mx-auto mb-[26px]">Thank you. Your application has been submitted successfully and is now under review by the Registry.</p>
+
+  <div class="font-serif text-[1.4rem] tracking-[0.08em] text-pine-800 bg-pine-50 border border-dashed border-pine-600 rounded-[10px] px-[22px] py-4 text-center my-3.5">
+    Reference: {{ reference }}
+  </div>
+  <p class="text-[15px] text-muted">Keep this reference number safe — you will need it to track your application.</p>
+
+  {% if portal %}
+  <div class="bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mt-6">
+    <p class="text-center text-muted mb-[18px]">Your applicant portal is ready — sign in with the email and password you just created.</p>
+    <div class="text-center">
+      <a class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" href="{{ url_for('applicant.dashboard') }}">Go to your applicant portal</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mt-6 text-left">
+    <h3 class="text-center">Set up your applicant portal</h3>
+    <p class="text-center text-muted">Create your password now so you can follow every stage of your application online.</p>
+    <form method="post" action="{{ url_for('applicant.set_password') }}" class="max-w-[420px] mx-auto">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-[18px]">
+        <label for="password">Choose a password</label>
+        <input class="w-full px-[13px] py-[11px] border border-line rounded-xl" type="password" id="password" name="password" minlength="10" required>
+        <span class="block text-[13px] text-muted mt-[5px]">At least 10 characters.</span>
+      </div>
+      <div class="flex gap-3.5 items-center flex-wrap justify-center">
+        <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit">Create password</button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <p class="mt-[26px]"><a class="text-pine-700 font-semibold text-[15px] hover:text-pine-600" href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Go to applicant sign-in</a></p>
+</div>
+{% endblock %}

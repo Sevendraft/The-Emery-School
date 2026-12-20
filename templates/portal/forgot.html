@@ -1,0 +1,25 @@
+{% extends "auth_base.html" %}
+{% block title %}Forgot password | The Emery College{% endblock %}
+{% block portal_label %}Student Portal{% endblock %}
+
+{% block auth_content %}
+<div class="max-w-[460px] mx-auto mt-[30px] mb-2.5">
+  <div class="form-card bg-white border border-line rounded-xl px-[34px] py-9 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h1 class="text-[1.55rem] mb-1">Forgot your password?</h1>
+    <p class="text-muted text-[15px] mb-[22px]">Enter your index number and the email on your student record — we'll send a reset code there.</p>
+    <form method="post" action="{{ url_for('portal.forgot') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-[18px]">
+        <label for="index_number">Index number</label>
+        <input id="index_number" name="index_number" required autocomplete="username">
+      </div>
+      <div class="field mb-[18px]">
+        <label for="email">Email on your record</label>
+        <input id="email" name="email" type="email" required autocomplete="email">
+      </div>
+      <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px w-full" type="submit">Send reset code</button>
+    </form>
+    <p class="mt-5 text-center text-[15px] text-muted">Remembered it? <a class="text-pine-700 font-semibold hover:text-pine-600" href="{{ url_for('portal.login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

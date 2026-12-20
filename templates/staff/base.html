@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block main_class %}em-portal-container{% endblock %}
+{% block site_header %}{% set portal_label = 'Staff Portal' %}{% include "_portal_header.html" %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block body %}
+{% if g.staff %}
+{% set ep = request.endpoint %}
+{% set role = g.staff.role %}
+<div class="em-portal-layout">
+
+  <aside class="em-portal-sidebar">
+    <div class="em-portal-identity">
+      <div class="em-avatar relative overflow-hidden">{{ g.staff.display_name[0]|upper }}{% if g.staff.photo_name %}<img src="{{ url_for('review.staff_photo') }}" alt="" class="absolute inset-0 w-full h-full object-cover">{% endif %}</div>
+      <div class="em-identity-details"><div class="em-identity-name">{{ g.staff.display_name }}</div>
+      <div class="em-identity-meta">{{ role|replace("_", " ")|title }}</div>
+      <div class="em-identity-sub">{{ g.staff.email }}</div></div>
+    </div>
+
+    <nav class="em-portal-menu">
+      {% macro navlink(endpoint, label) -%}
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == endpoint else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for(endpoint) }}"><span class="w-1.5 h-1.5 {{ 'bg-gold-500' if ep == endpoint else 'bg-pine-300' }} inline-block"></span>{{ label }}</a>
+      {%- endmacro %}
+      {{ navlink('review.dashboard', 'Dashboard') }}
+      {{ navlink('review.profile', 'My Profile') }}
+      {{ navlink('review.directory', 'Staff Directory') }}
+      {% if role == 'system_admin' %}{{ navlink('central_admin.dashboard', 'Central Administration') }}{{ navlink('central_admin.users', 'Users & Permissions') }}{{ navlink('central_admin.settings', 'Institution Settings') }}{{ navlink('central_admin.admissions_windows', 'Admissions Intakes') }}{{ navlink('central_admin.hr_directory', 'Staff & HR') }}{{ navlink('central_admin.health', 'System Health') }}{{ navlink('central_admin.reports', 'Institutional Reports') }}{% endif %}
+      {% if role == 'human_resources' %}{{ navlink('central_admin.hr_directory', 'Staff Directory') }}{% endif %}
+      {% if role == "registry" %}
+      {{ navlink('college_academics.registry_home', 'Registry Overview') }}
+      {{ navlink('portal.students', 'Student Records') }}
+      {{ navlink('review.applications', 'College Admissions') }}
+      {{ navlink('review.enquiries', 'School Enrolments') }}
+      {{ navlink('college_academics.dashboard', 'Academic Operations') }}
+      {{ navlink('portal.transcripts', 'Transcripts') }}
+      {{ navlink('portal.support_queue', 'Student Services') }}
+      {{ navlink('learning.teaching', 'Lecturers & Courses') }}
+      {{ navlink('learning.timetable_admin', 'Teaching Timetable') }}
+      {{ navlink('learning.college_announcements', 'College Notices') }}
+      {{ navlink('review.staff_users', 'Staff Accounts') }}
+      {% elif role == "committee" %}
+      {{ navlink('college_academics.dashboard', 'College Academic Decisions') }}
+      {{ navlink('review.applications', 'Admissions Decisions') }}
+      {{ navlink('review.enquiries', 'School Enrolments') }}
+      {% endif %}
+      {% if role in ["system_admin", "registry", "committee"] %}{{ navlink('institutional.admin', 'Website CMS') }}{% endif %}
+      {% if role in ["school_registry", "school_teacher"] %}{{ navlink('school_system.dashboard', 'School Portal') }}{% endif %}
+      {% if role == "school_registry" %}{{ navlink('review.enquiries', 'Enrolment Enquiries') }}{% endif %}
+      {% if role == "lecturer" %}
+      {{ navlink('learning.teaching', 'My Courses') }}
+      {{ navlink('portal.students', 'My Students') }}
+      {% endif %}
+      {% if role == "finance" %}{{ navlink('finance.students', 'Fees') }}{{ navlink('finance.reports', 'Finance Reports') }}{% endif %}
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line text-body hover:bg-pine-50 hover:no-underline" href="{{ url_for('public.home') }}"><span class="w-1.5 h-1.5 bg-pine-300 inline-block"></span>View site</a>
+      <form method="post" action="{{ url_for('review.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="w-full text-left flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold text-body hover:bg-pine-50 border-0 bg-transparent cursor-pointer" type="submit"><span class="w-1.5 h-1.5 bg-pine-300 inline-block"></span>Sign out</button>
+      </form>
+    {% if role in ['system_admin','registry','school_registry','committee'] %}{{ navlink('review.audit_log', 'Audit log') }}{% endif %}</nav>
+  </aside>
+
+  <div class="em-portal-main">
+{% else %}
+<div>
+{% endif %}
+    {% block content %}{% endblock %}
+{% if g.staff %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}News &amp; announcements | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / News</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">News &amp; announcements</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">Updates from The Emery College and The Emery School International.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="max-w-[860px]">
+  {% for n in news %}
+  <article class="bg-white border border-line rounded-2xl p-7 mb-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <div class="flex items-center gap-3 mb-3">
+      <span class="text-[12px] font-bold tracking-[0.1em] uppercase text-gold-600">{{ n.tag }}</span>
+      <span class="text-muted text-[13px]">&middot;</span>
+      <time class="text-muted text-[13px]">{{ n.date }}</time>
+    </div>
+    <h2 class="text-[1.4rem] mb-2">{{ n.title }}</h2>
+    <p class="text-body mb-4">{{ n.body }}</p>
+    <a class="text-pine-700 font-semibold text-[15px] hover:text-pine-600" href="{{ n.url }}">{{ n.link_text }} &rarr;</a>
+  </article>
+  {% else %}
+  <div class="border-y border-line py-10">
+    <h2 class="text-xl mb-2">No public updates at the moment</h2>
+    <p class="text-body">Official news and announcements will appear here after they have been approved for publication.</p>
+    <a class="font-semibold" href="{{ url_for('public.contact') }}">Contact The Emery</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

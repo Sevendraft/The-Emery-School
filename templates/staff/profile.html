@@ -1,0 +1,39 @@
+{% extends "staff/base.html" %}
+{% block title %}My profile | The Emery College{% endblock %}
+{% block content %}
+<div class="mb-7"><p class="kicker">MY ACCOUNT</p><h1>My staff profile</h1>
+<p class="text-muted">Your employment details are maintained by Human Resources. Contact HR to correct anything shown here.</p></div>
+<div class="bg-white border border-line rounded-xl p-6 max-w-3xl mb-6">
+  <h2 class="mt-0">Passport photograph</h2>
+  <div class="flex items-center gap-5 flex-wrap">
+    <div class="em-avatar relative overflow-hidden" style="width:72px;height:72px;font-size:1.6rem">{{ member.display_name[0]|upper }}{% if member.photo_name %}<img src="{{ url_for('review.staff_photo') }}" alt="{{ member.display_name }}" class="absolute inset-0 w-full h-full object-cover">{% endif %}</div>
+    <form method="post" action="{{ url_for('review.profile_photo') }}" enctype="multipart/form-data" class="flex items-end gap-3 flex-wrap">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-0"><label for="photo">Upload new photo</label><input type="file" name="photo" id="photo" accept="image/jpeg,image/png" required></div>
+      <button class="px-5 py-2.5 bg-pine-700 text-white font-sans font-bold text-[14px] border-0 cursor-pointer hover:bg-pine-600" type="submit">Upload</button>
+    </form>
+  </div>
+  <p class="text-[13px] text-muted mt-3 mb-0">Passport-size photograph, JPG or PNG. It appears on your profile and portal sidebar.</p>
+</div>
+<div class="bg-white border border-line rounded-xl p-6 max-w-3xl">
+  {% if profile %}
+  <dl class="grid sm:grid-cols-2 gap-x-8 gap-y-4 m-0">
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Full name</dt><dd class="m-0 text-[15px]">{{ profile.full_name }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Employee ID</dt><dd class="m-0 text-[15px]">{{ profile.employee_id or '—' }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Account email</dt><dd class="m-0 text-[15px]">{{ member.email }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Role</dt><dd class="m-0 text-[15px]">{{ member.role|replace('_',' ')|title }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Rank</dt><dd class="m-0 text-[15px]">{{ profile.rank or '—' }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Designation</dt><dd class="m-0 text-[15px]">{{ profile.designation or '—' }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Department</dt><dd class="m-0 text-[15px]">{{ profile.department or '—' }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Employment type</dt><dd class="m-0 text-[15px]">{{ profile.employment_type or '—' }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Start date</dt><dd class="m-0 text-[15px]">{{ profile.start_date.strftime('%d %B %Y') if profile.start_date else '—' }}</dd></div>
+    <div><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Phone</dt><dd class="m-0 text-[15px]">{{ profile.phone or '—' }}</dd></div>
+    <div class="sm:col-span-2"><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Highest qualification</dt><dd class="m-0 text-[15px]">{{ profile.highest_qualification or '—' }}</dd></div>
+    <div class="sm:col-span-2"><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Qualification details</dt><dd class="m-0 text-[15px] whitespace-pre-line">{{ profile.qualification_details or '—' }}</dd></div>
+    {% if profile.notes %}<div class="sm:col-span-2"><dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Notes</dt><dd class="m-0 text-[15px] whitespace-pre-line">{{ profile.notes }}</dd></div>{% endif %}
+  </dl>
+  {% else %}
+  <p class="text-muted m-0">No HR profile has been completed for your account yet. Contact Human Resources to have your details recorded.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "applicant/base.html" %}
+{% from "_macros.html" import status_badge, eligibility_badge %}
+{% block title %}My application | The Emery College{% endblock %}
+
+{% block content %}
+{% set token %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endset %}
+
+{# ---------- profile header ---------- #}
+<div class="relative overflow-hidden bg-pine-900 text-white shadow-lg" style="border-left:6px solid #d9a4ae">
+  <div class="absolute -right-10 -top-10 h-48 w-48" style="background:rgba(217,164,174,.12);border-radius:50%"></div>
+  <div class="absolute right-24 bottom-0 h-24 w-24" style="background:rgba(255,255,255,.06);border-radius:50%"></div>
+  <div class="relative flex flex-wrap items-center gap-5 px-6 py-6 sm:px-8">
+    <div class="flex h-16 w-16 flex-none items-center justify-center border-2 border-gold-400 text-2xl font-bold" style="background:rgba(255,255,255,.12);border-radius:50%">
+      {{ a.full_name[0]|upper }}
+    </div>
+    <div class="min-w-0 flex-1">
+      <div class="text-[11px] font-bold uppercase tracking-[0.16em]" style="color:#e7bbc3">Applicant portal</div>
+      <h1 class="m-0 truncate text-2xl font-bold" style="color:#fff !important">{{ a.full_name }}</h1>
+      <p class="m-0 mt-1 text-[13.5px]" style="color:#d9d4d6">
+        {{ a.programme_code }}{% if apps|length > 1 %} &middot; {{ apps|length }} applications{% endif %}
+        &middot; Ref <span class="font-mono font-semibold" style="color:#fff">{{ a.reference }}</span>
+      </p>
+    </div>
+    <div class="flex flex-col items-end gap-2">
+      {{ status_badge(a.status) }}
+      <div class="flex gap-2">
+        <a href="{{ url_for('applicant.print_application', app_id=a.id) }}"
+           style="background:#fff;color:#343434;border:1px solid #fff"
+           class="inline-flex items-center rounded-full px-4 py-1.5 text-[12.5px] font-semibold no-underline transition hover:opacity-90">Print proof</a>
+        <a href="{{ url_for('apply') }}"
+           style="background:#d9a4ae;color:#252525;border:1px solid #d9a4ae"
+           class="inline-flex items-center rounded-full px-4 py-1.5 text-[12.5px] font-bold no-underline transition hover:opacity-90">New application</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if apps|length > 1 %}
+<div class="mt-4 flex flex-wrap gap-2">
+  {% for item in apps %}
+  <a href="{{ url_for('applicant.dashboard', application=item.id) }}"
+     class="rounded-full border px-4 py-1.5 text-[12.5px] font-semibold no-underline transition
+            {{ 'border-pine-600 bg-pine-700 text-white' if item.id == a.id else 'border-line bg-white text-body hover:border-pine-300' }}">
+    {{ item.programme_code }} &middot; {{ item.reference }}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if a.status == "offered" %}
+<div class="mt-5 rounded-xl border-2 border-gold-500 bg-gradient-to-br from-[#fffdf4] to-[#fdf8e7] px-6 py-5">
+  {% if offer_released %}
+  <h2 class="mt-0">An offer has been made</h2>
+  <p>Congratulations — the Admissions Committee has offered you a place. Please respond below.
+  <strong>Your answer cannot be changed here after you submit it.</strong></p>
+  <form method="post" action="{{ url_for('applicant.answer_offer') }}">{{ token }}
+    <button class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent bg-gold-500 px-6 py-2.5 font-sans text-[14px] font-bold text-pine-950 cursor-pointer transition hover:bg-gold-400" name="answer" value="accept" type="submit">Accept offer</button>
+    <button class="ml-2 inline-flex items-center justify-center gap-2 rounded-full border-2 border-pine-700 bg-transparent px-6 py-2.5 font-sans text-[14px] font-bold text-pine-800 cursor-pointer transition hover:bg-pine-50" name="answer" value="decline" type="submit">Decline</button>
+  </form>
+  {% else %}
+  <h2 class="mt-0">Offer pending release</h2>
+  <p>The Admissions Committee has made a decision on your application, but offers are released
+  on a set day. Your offer will appear here{% if release_date %} on <strong>{{ release_date.strftime('%d %B %Y') }}</strong>{% endif %},
+  when you can accept or decline it. Please check back on that date.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if a.status in ("accepted", "declined", "offer_declined") %}
+<div class="mt-5 rounded-xl border border-pine-200 bg-pine-50 p-5">
+  <h3 class="mt-0">What happens next</h3>
+  {% if a.status == "accepted" %}
+  <p><strong>Offer accepted.</strong> The Registry will confirm your registration and share your student portal activation details before the semester begins.</p>
+  <p class="mb-0"><a class="font-semibold text-pine-700 underline" href="{{ url_for('applicant.admission_letter') }}">View / print your admission letter →</a></p>
+  {% elif a.status == "declined" %}
+  <p class="mb-0">You declined the offer. If you change your mind, contact the Registry.</p>
+  {% else %}
+  <p class="mb-0">You declined the offer. Thank you for your interest in The Emery College.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[2fr_1fr] items-start">
+  <div class="grid gap-5">
+
+    {# ---------- progress stepper ---------- #}
+    <div class="panel rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <div class="mb-5 flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="m-0">Application progress</h2>
+        {{ status_badge(a.status) }}
+      </div>
+      <ol class="m-0 grid list-none gap-0 p-0 sm:grid-cols-{{ steps|length }}">
+        {% for step in steps %}
+        <li class="relative flex flex-col items-center gap-2 pb-2 text-center">
+          {% if not loop.last %}<span class="absolute left-1/2 top-4 h-0.5 w-full bg-line"></span>{% endif %}
+          <span class="relative z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 text-[13px] font-bold
+                       {{ 'border-gold-500 bg-gold-500 text-pine-950' if step[1] else 'border-line bg-white text-muted' }}">
+            {% if step[1] %}✓{% else %}{{ loop.index }}{% endif %}
+          </span>
+          <span class="text-[12.5px] font-semibold {{ 'text-ink' if step[1] else 'text-muted' }}">{{ step[0] }}</span>
+          {% if step[2] %}<span class="text-[11px] text-muted">{{ step[2].strftime("%d %b %Y") }}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% if a.status == "under_review" %}
+      <p class="mt-4 mb-0 text-[13.5px] text-muted">The Registry is reviewing your application.
+      You will be notified if documents need to be replaced.</p>
+      {% endif %}
+    </div>
+
+    {# ---------- declared results ---------- #}
+    {% if a.results %}
+    <div class="panel rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2 class="mb-3">Declared {{ 'GCSE' if a.qualification == 'gscse' else ('WASSCE' if a.qualification == 'wassce' else 'examination') }} results</h2>
+      <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {% set cores = [("English Language", a.results.english), ("Mathematics", a.results.maths)] %}
+        {% if a.qualification == 'wassce' %}{% set cores = cores + [("Integrated Science", a.results.integrated_science), ("Social Studies", a.results.social_studies)] %}{% endif %}
+        {% for label, grade in cores %}
+        <div class="rounded-lg border border-line bg-[#fafcf9] px-3 py-2.5">
+          <div class="text-[10.5px] font-bold uppercase tracking-[0.06em] text-muted">{{ label }}</div>
+          <div class="mt-0.5 text-[17px] font-bold text-pine-800">{{ grade or "—" }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if a.results.electives %}
+      <div class="mt-3 flex flex-wrap gap-2">
+        {% for e in a.results.electives %}
+        <span class="rounded-full border border-pine-200 bg-pine-50 px-3 py-1 text-[12px] font-semibold text-pine-800">{{ e.subject }} · {{ e.grade }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {# ---------- eligibility ---------- #}
+    <div class="panel rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Eligibility check</h2>
+      {{ eligibility_badge(a.eligibility) }}
+      {% if a.eligibility == "does_not_appear_to_meet" %}
+      <p class="mb-0 text-[15px]">Your results appear below the standard requirement. The Registry will review your
+      file manually — this status does not necessarily mean rejection.</p>
+      {% endif %}
+    </div>
+
+    {# ---------- messages ---------- #}
+    <div class="panel rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Messages from the Registry</h2>
+      {% for n in notices %}
+      <div class="mb-3.5 rounded-r-[10px] rounded-l-none border border-line border-l-4 border-l-gold-500 bg-white px-5 py-4">
+        <div class="text-[12.5px] font-bold uppercase tracking-[0.06em] text-muted">{{ n.created_at.strftime("%d %b %Y") }}</div>
+        <p class="mb-0">{{ n.message }}</p>
+        {% if n.document and not n.done %}
+        <form method="post" action="{{ url_for('applicant.replace_document', notice_id=n.id) }}" enctype="multipart/form-data" class="mt-3 flex flex-wrap items-end gap-3.5">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="field mb-0">
+            <label for="file-{{ n.id }}">Upload a new {{ n.document|replace("_"," ") }} (PDF, JPG or PNG)</label>
+            <input type="file" name="file" id="file-{{ n.id }}" accept=".pdf,.jpg,.jpeg,.png" required>
+          </div>
+          <button class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent bg-pine-700 px-4 py-2 font-sans text-[13px] font-bold text-white cursor-pointer transition hover:bg-pine-600" type="submit">Upload replacement</button>
+        </form>
+        {% endif %}
+        {% if n.document and n.done %}
+        <p class="mb-0 mt-2 text-[13.5px] text-muted">Replacement {{ n.document|replace("_"," ") }} received — thank you.</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if not notices %}<p class="mb-0 text-muted">No messages.</p>{% endif %}
+    </div>
+  </div>
+
+  <aside class="grid gap-5">
+    <div class="panel rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Application details</h3>
+      <dl class="m-0">
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Name</dt><dd class="m-0 text-[15px]">{{ a.full_name }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Email</dt><dd class="m-0 text-[15px] break-all">{{ a.email }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Phone</dt><dd class="m-0 text-[15px]">{{ a.phone }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Date of birth</dt><dd class="m-0 text-[15px]">{{ a.date_of_birth.strftime("%d %B %Y") }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Programme</dt><dd class="m-0 text-[15px]">{{ a.programme_code }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Intake</dt><dd class="m-0 text-[15px]">{{ a.intake_label }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Qualification</dt><dd class="m-0 text-[15px]">{{ a.qualification|upper }}</dd>
+        <dt class="pt-2.5 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">Received</dt><dd class="m-0 text-[15px]">{{ a.created_at.strftime("%d %B %Y") }}</dd>
+      </dl>
+    </div>
+    <div class="panel rounded-xl border border-line bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Need help?</h3>
+      <p class="mb-0 text-[15px] text-muted">Contact the Registry office with your reference number
+      <strong class="text-ink">{{ a.reference }}</strong> for any queries.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

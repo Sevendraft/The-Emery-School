@@ -1,0 +1,27 @@
+{% extends 'staff/base.html' %}
+{% block content %}
+<p class="kicker">Registry · Academic records</p><h1>Graduation clearance review</h1>
+<div class="bg-white border border-line p-6 mt-5">
+<h2>{{ student.full_name }}</h2><p>{{ student.index_number }} · Intake {{ student.intake_year }}</p>
+{% if rule %}<p class="text-sm text-muted">Applicable regulation: {{ rule.approved_reference or 'Reference not recorded' }}{% if not rule.active %} · Inactive{% endif %}</p>{% else %}<p class="border border-amber-300 bg-amber-50 p-3">No approved programme graduation rule is active. Do not determine eligibility using an assumed credit threshold.</p>{% endif %}
+<dl class="grid md:grid-cols-4 gap-4 my-6">
+<div class="border p-4"><dt class="text-muted text-sm">Latest-attempt credits passed</dt><dd class="text-2xl font-bold">{{ credits }}{% if rule and rule.required_credits is not none %} / {{ rule.required_credits }}{% endif %}</dd></div>
+<div class="border p-4"><dt class="text-muted text-sm">CGPA</dt><dd class="text-2xl font-bold">{{ cgpa if cgpa is not none else '—' }}{% if rule and rule.minimum_cgpa is not none %} / {{ rule.minimum_cgpa }} min{% endif %}</dd></div>
+<div class="border p-4"><dt class="text-muted text-sm">Competencies signed off</dt><dd class="text-2xl font-bold">{{ signed }} / {{ required }}</dd></div>
+<div class="border p-4"><dt class="text-muted text-sm">Academic calculation</dt><dd class="text-lg font-bold">{{ 'Preliminary requirements met' if preliminary else 'Not established / outstanding' }}</dd></div>
+</dl>
+<p class="text-sm text-muted">This calculation is advisory only. Registry must verify the approved regulations and clearances. A recommendation or Board approval recorded here does not itself confer an award.</p>
+<h3>Regulation checks</h3><ul class="list-disc pl-5 text-sm">
+<li>Required credits: {% if checks.credits_configured %}{{ 'met' if checks.credits_met else 'not met' }}{% else %}not configured{% endif %}</li>
+<li>Minimum CGPA: {% if not rule or rule.minimum_cgpa is none %}not configured{% else %}{{ 'met' if checks.cgpa_met else 'not met' }}{% endif %}</li>
+<li>Competencies: {{ 'met' if checks.competencies_met else 'outstanding' }}</li></ul>
+<h3 class="mt-6">Latest approved passing attempts</h3><ul>{% for e,m in approved %}<li>{{ m.code }} · {{ m.title }} — {{ m.credits }} credits ({{ e.grade }}, attempt {{ e.attempt }})</li>{% else %}<li>No approved passing results recorded.</li>{% endfor %}</ul>
+<hr class="my-6"><h3>Manual graduation clearance</h3>
+<form method="post" action="{{ url_for('college_academics.save_graduation_review',student_id=student.id) }}" class="space-y-3">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for field,label in [('academic_clearance','Academic requirements verified'),('financial_clearance','Finance clearance confirmed'),('document_clearance','Identity and required documents verified'),('competency_clearance','Competency / practical sign-offs verified')] %}<label class="flex gap-2 items-center"><input type="checkbox" name="{{ field }}" value="1" {% if review and review|attr(field) %}checked{% endif %}>{{ label }}</label>{% endfor %}
+<label class="block">Decision<select name="status" class="block border p-2 w-full">{% for value,label in [('in_review','In review'),('not_cleared','Not cleared'),('recommended','Recommended to Academic Board'),('board_approved','Board approved — award still subject to formal conferment')] %}<option value="{{ value }}" {% if review and review.status==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label class="block">Review note<textarea name="note" maxlength="1000" class="block border p-2 w-full">{{ review.note if review else '' }}</textarea></label>
+<button class="institution-button institution-button--gold">Save clearance record</button></form>
+<a class="underline inline-block mt-5" href="{{ url_for('portal.staff_student',student_id=student.id) }}">Return to student record</a></div>
+{% endblock %}

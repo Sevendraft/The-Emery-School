@@ -1,0 +1,69 @@
+{% extends "portal/base.html" %}
+{% block title %}My profile | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+
+<h1 class="mb-1">My profile</h1>
+<p class="text-muted m-0 mb-6">Your student record and contact details.</p>
+
+<div class="bg-white border border-line p-6 mb-6">
+  <h2 class="mt-0">Passport photograph</h2>
+  <div class="flex items-center gap-5 flex-wrap">
+    <div class="em-avatar relative overflow-hidden" style="width:72px;height:72px;font-size:1.6rem">{{ s.full_name[:1] }}{% if s.photo_name %}<img src="{{ url_for('portal.photo') }}" alt="{{ s.full_name }}" class="absolute inset-0 w-full h-full object-cover">{% endif %}</div>
+    <form method="post" action="{{ url_for('portal.profile_photo') }}" enctype="multipart/form-data" class="flex items-end gap-3 flex-wrap">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-0"><label for="photo">Upload new photo</label><input type="file" name="photo" id="photo" accept="image/jpeg,image/png" required></div>
+      <button class="px-5 py-2.5 bg-pine-700 text-white font-sans font-bold text-[14px] border-0 cursor-pointer hover:bg-pine-600" type="submit">Upload</button>
+    </form>
+  </div>
+  <p class="text-[13px] text-muted mt-3 mb-0">Passport-size photograph, JPG or PNG. It appears on your profile and portal sidebar.</p>
+</div>
+
+<div class="bg-white border border-line p-6 mb-6">
+  <h2 class="mt-0">Student record</h2>
+  <table class="w-full border-collapse text-[14.5px]">
+    <tbody>
+      <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted w-[180px]">Full name</td><td class="py-2.5 font-semibold">{{ s.full_name }}</td></tr>
+      <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted">Index number</td><td class="py-2.5 font-semibold">{{ s.index_number }}</td></tr>
+      <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted">Programme</td><td class="py-2.5 font-semibold">{{ programme.name }}</td></tr>
+      <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted">Intake year</td><td class="py-2.5 font-semibold">{{ s.intake_year }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="bg-white border border-line p-6 mb-6">
+  <h2 class="mt-0">Contact details</h2>
+  <form method="post" action="{{ url_for('portal.profile_update') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input type="tel" name="phone" id="phone" maxlength="30" value="{{ s.phone or '' }}" placeholder="024 XXXX XXX">
+      </div>
+      <div class="field">
+        <label for="address">Residential address</label>
+        <input type="text" name="address" id="address" maxlength="250" value="{{ s.address or '' }}" placeholder="Area, city">
+      </div>
+    </div>
+    <button class="mt-4 inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-pine-700 text-white font-sans font-bold text-[14px] border-0 cursor-pointer hover:bg-pine-600" type="submit">Save changes</button>
+  </form>
+  <p class="text-[13px] text-muted mt-4 mb-0">To change your sign-in email, contact the Registry — it is tied to your student account.</p>
+</div>
+
+<div class="bg-white border border-line p-6">
+  <h2 class="mt-0">Official transcript</h2>
+  {% if transcript %}
+  <p class="text-[14.5px]">Request of {{ transcript.created_at.strftime("%d %B %Y") }} —
+    {% if transcript.status == "issued" %}<strong class="text-[#146c3f]">issued {{ transcript.issued_at.strftime("%d %B %Y") }}</strong>{% if transcript.reference %} · Reference {{ transcript.reference }}{% endif %}. Collect it from the Registry.{% else %}<strong class="text-[#8a5a10]">being processed</strong> by the Registry.{% endif %}</p>
+  {% else %}
+  <p class="text-[14.5px] text-muted">Need an official transcript for an employer or another institution? Request one below — the Registry will issue it.</p>
+  <form method="post" action="{{ url_for('portal.request_transcript') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field mb-3">
+      <label for="note">Note for the Registry <span class="text-muted font-normal">(optional)</span></label>
+      <input type="text" name="note" id="note" maxlength="300" placeholder="e.g. for job application">
+    </div>
+    <button class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gold-500 text-pine-950 font-sans font-bold text-[14px] border-0 cursor-pointer hover:bg-gold-400" type="submit">Request transcript</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

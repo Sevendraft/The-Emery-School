@@ -1,0 +1,25 @@
+{% extends "auth_base.html" %}
+{% block title %}Verify your email | The Emery College{% endblock %}
+{% block portal_label %}Applicant Portal{% endblock %}
+
+{% block auth_content %}
+<div class="max-w-[460px] mx-auto mt-[30px] mb-2.5">
+  <div class="form-card bg-white border border-line rounded-xl px-[34px] py-9 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h1 class="text-[1.55rem] mb-1">Verify your email</h1>
+    <p class="sub text-muted text-[15px] mb-[22px]">We sent a 6-digit code to <strong>{{ email }}</strong>. Enter it below to activate your account.</p>
+    <form method="post" action="{{ url_for('applicant.verify', next=next) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-[18px]">
+        <label for="code">Verification code</label>
+        <input id="code" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" required autocomplete="one-time-code" placeholder="123456">
+      </div>
+      <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px w-full" type="submit">Verify</button>
+    </form>
+    <form method="post" action="{{ url_for('applicant.verify', next=next) }}" class="mt-4 text-center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="bg-transparent border-0 text-pine-700 font-semibold text-[14px] cursor-pointer hover:text-pine-600" name="resend" value="1" type="submit">Resend code</button>
+    </form>
+    <p class="mt-4 text-center text-[15px] text-muted">Wrong email? <a class="text-pine-700 font-semibold hover:text-pine-600" href="{{ url_for('applicant.logout') }}">Sign out</a></p>
+  </div>
+</div>
+{% endblock %}

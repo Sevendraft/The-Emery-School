@@ -1,0 +1,3 @@
+
+## Approved visual direction — Modern International (B)
+Following review of the supplied live-site screenshot and the user's selection of concept B, the public-facing identity was revised to use the screenshot's visible palette: dusty rose pink, pale mint, white and charcoal. Green was removed as a public-interface accent. The homepage and College hero sections now use a modern split layout with photography, clearer division navigation and restrained typography. The College and International School remain divisions of one institution; existing routes and management workflows are retained. Exact brand hex values were not available from the screenshot, so the CSS uses visually matched approximations rather than claiming official brand specifications.

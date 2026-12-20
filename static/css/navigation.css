@@ -1,0 +1,179 @@
+/* -------------------------------------------------------------------------
+   The Emery institutional navigation and portal interface
+   A restrained, editorial system: strong hierarchy, quiet surfaces and
+   practical navigation rather than decorative dashboard components.
+   ------------------------------------------------------------------------- */
+:root{--em-forest:#173c31;--em-forest-deep:#102d25;--em-gold:#c59a4b;--em-text:#26352e;--em-muted:#6c7871;--em-border:#dfe4df;--em-canvas:#f4f5f2;--em-white:#fff}
+.em-header-inner{width:min(1280px,calc(100% - 56px));margin:0 auto}
+.em-utility-bar{background:#122e26;color:#d6dfd9;font:500 11px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.015em}
+.em-utility-inner{min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.em-utility-contact,.em-utility-links{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.em-utility-contact a,.em-utility-links a{color:#d6dfd9;text-decoration:none;transition:color .15s}
+.em-utility-contact a:hover,.em-utility-links a:hover{color:#fff;text-decoration:underline}
+.em-utility-links{gap:0}
+.em-utility-links a{padding:0 13px;border-left:1px solid rgba(255,255,255,.17)}
+.em-utility-links a:first-child{border-left:0}
+.em-site-header{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.98);border-bottom:1px solid #dfe4df;box-shadow:0 2px 8px rgba(17,39,29,.035);backdrop-filter:blur(12px)}
+.em-main-header{min-height:82px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.em-brand{display:flex;align-items:center;gap:12px;min-width:225px;color:var(--em-forest);text-decoration:none!important}
+.em-brand img{width:48px;height:54px;object-fit:contain}
+.em-brand-copy{display:flex;flex-direction:column;gap:3px;line-height:1.05}
+.em-brand-copy strong{font:700 22px/1.05 Georgia,'Times New Roman',serif;letter-spacing:-.025em;color:#173c31}
+.em-brand-copy small{font:700 9px/1.4 Arial,Helvetica,sans-serif;letter-spacing:.115em;text-transform:uppercase;color:#737e76;white-space:nowrap}
+.em-brand-copy i{font-style:normal;color:#b28a45}
+.em-primary-nav{display:flex;align-items:stretch;align-self:stretch;justify-content:center;gap:2px;min-width:0}
+.em-nav-link{height:100%;min-height:82px;display:inline-flex;align-items:center;gap:8px;padding:0 13px;border:0;border-bottom:3px solid transparent;background:transparent;color:#33423a;text-decoration:none!important;font:600 13px/1 Arial,Helvetica,sans-serif;white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s}
+.em-nav-link:hover,.em-nav-link:focus-visible,.em-nav-link.is-current,.em-nav-group.is-open>.em-nav-trigger{color:#173c31;border-bottom-color:#c59a4b}
+.em-nav-group{position:relative;display:flex;align-items:stretch}
+.em-chevron{width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.em-nav-trigger[aria-expanded="true"] .em-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.em-nav-menu{position:absolute;top:calc(100% - 1px);left:0;min-width:235px;padding:8px;background:#fff;border:1px solid #dfe4df;border-top:2px solid #c59a4b;box-shadow:0 14px 32px rgba(17,39,29,.14);display:none;z-index:70}
+.em-nav-group:hover .em-nav-menu,.em-nav-group:focus-within .em-nav-menu,.em-nav-group.is-open .em-nav-menu{display:block}
+.em-nav-menu a{display:block;padding:10px 12px;color:#445149;text-decoration:none!important;font:500 12.5px/1.35 Arial,Helvetica,sans-serif;border-bottom:1px solid #f0f1ee}
+.em-nav-menu a:last-child{border-bottom:0}
+.em-nav-menu a:hover,.em-nav-menu a:focus-visible{background:#f3f5f1;color:#173c31}
+.em-nav-menu-wide{width:480px;display:none;grid-template-columns:1fr 1fr;gap:18px;padding:18px}
+.em-nav-group:hover .em-nav-menu-wide,.em-nav-group:focus-within .em-nav-menu-wide,.em-nav-group.is-open .em-nav-menu-wide{display:grid}
+.em-menu-heading{display:block;padding:2px 10px 10px;margin-bottom:4px;border-bottom:1px solid #dfe4df;color:#987338;font:700 9px/1.4 Arial,Helvetica,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.em-nav-menu-wide a{padding:8px 10px}
+.em-header-actions{display:flex;align-items:center;gap:15px;flex:none}
+.em-search-link{font:600 12px Arial,Helvetica,sans-serif;color:#47564e;text-decoration:none!important}
+.em-search-link:hover{color:#173c31;text-decoration:underline!important}
+.em-apply-button{display:inline-flex;align-items:center;gap:13px;padding:12px 16px;background:#173c31;color:#fff!important;text-decoration:none!important;font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.025em;white-space:nowrap;transition:background .15s}
+.em-apply-button:hover{background:#285545}
+.em-apply-button span{color:#d8b56d;font-size:16px;line-height:10px}
+.em-mobile-toggle{display:none;width:42px;height:40px;padding:10px;border:1px solid #d9dfda;background:#fff;cursor:pointer}
+.em-mobile-toggle span{display:block;height:1.5px;background:#173c31;margin:4px 0;transition:transform .15s,opacity .15s}
+.em-mobile-toggle[aria-expanded="true"] span:first-child{transform:translateY(5.5px) rotate(45deg)}
+.em-mobile-toggle[aria-expanded="true"] span:nth-child(2){opacity:0}
+.em-mobile-toggle[aria-expanded="true"] span:last-child{transform:translateY(-5.5px) rotate(-45deg)}
+.em-mobile-nav{display:none;border-top:1px solid #e3e7e2;background:#fff;padding:8px max(24px,calc((100% - 1280px)/2)) 22px;max-height:calc(100vh - 116px);overflow:auto}
+.em-mobile-nav:not([hidden]){display:block}
+.em-mobile-nav>a,.em-mobile-nav summary{display:block;padding:13px 2px;border-bottom:1px solid #e8ebe7;color:#293a31;text-decoration:none!important;font:600 13px Arial,Helvetica,sans-serif;cursor:pointer;list-style:none}
+.em-mobile-nav summary::-webkit-details-marker{display:none}
+.em-mobile-nav details>a{display:block;padding:9px 14px;color:#5a675f;text-decoration:none!important;font:500 12px Arial,Helvetica,sans-serif}
+.em-mobile-nav details>a:hover{color:#173c31;background:#f4f6f2}
+.em-mobile-portals{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:16px 0;background:#e3e7e2;border:1px solid #e3e7e2}
+.em-mobile-portals a{padding:12px;background:#f5f6f3;color:#294238;text-decoration:none;font:600 11px Arial,Helvetica,sans-serif}
+.em-mobile-nav .em-mobile-apply{display:block;margin-top:14px;padding:14px;text-align:center;background:#173c31;color:#fff;font-weight:700}
+
+/* Shared internal portal masthead */
+.em-portal-header{position:sticky;top:0;z-index:55;background:#fff;border-bottom:1px solid #dce2dc;box-shadow:0 2px 7px rgba(18,43,31,.04)}
+.em-portal-header-inner{width:min(1280px,calc(100% - 56px));min-height:76px;margin:0 auto;display:flex;align-items:center;gap:26px}
+.em-portal-brand,.em-school-brand{display:flex;align-items:center;gap:11px;min-width:220px;text-decoration:none!important;color:#173c31}
+.em-portal-brand img,.em-school-brand img{width:42px;height:48px;object-fit:contain}
+.em-portal-brand span,.em-school-brand span{display:flex;flex-direction:column;gap:3px}
+.em-portal-brand strong,.em-school-brand strong{font:700 20px/1 Georgia,'Times New Roman',serif;color:#173c31}
+.em-portal-brand small,.em-school-brand small{font:700 9px/1.3 Arial,Helvetica,sans-serif;letter-spacing:.11em;text-transform:uppercase;color:#778178}
+.em-portal-heading{display:flex;flex-direction:column;gap:4px;padding-left:25px;border-left:1px solid #dfe4df}
+.em-portal-kicker,.em-school-title span{font:700 9px Arial,Helvetica,sans-serif;letter-spacing:.14em;color:#a17a3b}
+.em-portal-heading strong{font:600 14px Arial,Helvetica,sans-serif;color:#2a3931}
+.em-portal-back{margin-left:auto;color:#43544a;text-decoration:none!important;font:600 11px Arial,Helvetica,sans-serif}
+.em-portal-back span{color:#a17a3b;margin-right:7px;font-size:15px}
+.em-portal-back:hover{color:#173c31;text-decoration:underline!important}
+
+/* Portal page frame, identity panel and navigation */
+.em-portal-layout{display:grid;grid-template-columns:252px minmax(0,1fr);gap:26px;align-items:start}
+.em-portal-sidebar{position:sticky;top:98px;min-width:0}
+.em-portal-identity{background:#173c31;color:#fff;padding:19px 18px;margin-bottom:12px;border-top:3px solid #c59a4b}
+.em-portal-identity .em-avatar{width:46px;height:46px;display:flex;align-items:center;justify-content:center;background:#244f40;color:#e0c17d;font:600 20px Georgia,serif;margin-bottom:12px}
+.em-identity-details{min-width:0}.em-portal-identity .em-identity-name{font:700 13px/1.4 Arial,Helvetica,sans-serif;color:#fff;overflow-wrap:anywhere}
+.em-portal-identity .em-identity-meta{margin-top:5px;color:#d8bd80;font:600 11px/1.5 Arial,Helvetica,sans-serif}
+.em-portal-identity .em-identity-sub{margin-top:5px;color:#c1d0c7;font:11px/1.5 Arial,Helvetica,sans-serif}
+.em-portal-menu{background:#fff;border:1px solid #dfe4df;border-top:0}
+.em-portal-menu a,.em-portal-menu button{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:43px;padding:10px 14px;border:0;border-bottom:1px solid #edf0ec;background:#fff;color:#46554c;text-align:left;text-decoration:none!important;font:600 11.5px/1.35 Arial,Helvetica,sans-serif;cursor:pointer;transition:background .12s,color .12s}
+.em-portal-menu a:before,.em-portal-menu button:before{content:"";width:5px;height:5px;flex:none;background:#c5cec7}
+.em-portal-menu a:hover,.em-portal-menu button:hover{background:#f5f7f3;color:#173c31}
+.em-portal-menu a.active,.em-portal-menu a[aria-current="page"]{background:#eef3ef;color:#173c31;border-left:3px solid #bd954f;padding-left:11px}
+.em-portal-menu a.active:before,.em-portal-menu a[aria-current="page"]:before{background:#bd954f}
+.em-portal-menu form:last-child button{border-bottom:0}
+.em-portal-main{min-width:0}
+.em-portal-pagebar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;padding:0 0 14px;border-bottom:1px solid #dfe4df}
+.em-portal-pagebar h1,.em-portal-pagebar h2{margin:0;color:#1d3328;font:600 23px/1.2 Georgia,'Times New Roman',serif}
+.em-portal-pagebar p{margin:5px 0 0;color:#738078;font:12px/1.5 Arial,Helvetica,sans-serif}
+
+/* School staff and parent portal */
+.em-school-header{background:#fff;border-bottom:1px solid #dfe4df;box-shadow:0 2px 7px rgba(18,43,31,.04)}
+.em-school-header-inner{width:min(1280px,calc(100% - 56px));min-height:78px;margin:auto;display:flex;align-items:center;gap:28px}
+.em-school-title{display:flex;flex-direction:column;gap:4px;padding-left:26px;border-left:1px solid #dfe4df}
+.em-school-title strong{font:600 14px Arial,Helvetica,sans-serif;color:#2a3931}
+.em-school-header-actions{margin-left:auto;display:flex;gap:18px}
+.em-school-header-actions a,.em-school-header-actions button{font:600 11px Arial,Helvetica,sans-serif;color:#46564c;text-decoration:none;background:transparent;border:0;padding:0;cursor:pointer}
+.em-school-header-actions a:hover,.em-school-header-actions button:hover{text-decoration:underline}
+.em-school-main{width:min(1280px,calc(100% - 56px));margin:0 auto;padding:25px 0 60px}
+.em-school-nav{display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-bottom:25px;padding:7px;background:#fff;border:1px solid #dfe4df;border-bottom:2px solid #c59a4b}
+.em-school-nav a{padding:10px 12px;color:#4b5a51;text-decoration:none!important;font:600 11px Arial,Helvetica,sans-serif}
+.em-school-nav a:hover,.em-school-nav a.active{background:#eef3ef;color:#173c31}
+.em-school-nav-divider{margin-left:9px;padding-left:15px;border-left:1px solid #dfe4df;color:#a17a3b;font:700 9px Arial,Helvetica,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.em-school-nav .em-school-nav-exit{margin-left:auto;color:#657269}
+
+/* Portal surfaces are deliberately quiet and consistent */
+.em-portal-layout .panel,.em-portal-layout .form-card,.em-school-main .panel,.em-school-main .form-card{border:1px solid #dfe4df;box-shadow:0 1px 2px rgba(24,43,32,.035);background:#fff}
+.em-portal-layout table,.em-school-main table{border-color:#e1e6e1}
+.em-portal-layout th,.em-school-main th{background:#f2f5f1;color:#405047;font-size:11px;letter-spacing:.025em}
+.em-portal-layout input:not([type=checkbox]):not([type=radio]),.em-portal-layout select,.em-portal-layout textarea,.em-school-main input:not([type=checkbox]):not([type=radio]),.em-school-main select,.em-school-main textarea{border:1px solid #d5ddd6;box-shadow:none;border-radius:3px!important}
+.em-portal-layout input:focus,.em-portal-layout select:focus,.em-portal-layout textarea:focus,.em-school-main input:focus,.em-school-main select:focus,.em-school-main textarea:focus{outline:2px solid rgba(197,154,75,.28);border-color:#9b865c}
+
+@media(max-width:1120px){.em-primary-nav{gap:0}.em-nav-link{padding-inline:9px;font-size:12px}.em-brand{min-width:195px}.em-brand img{width:43px}.em-header-actions{gap:10px}.em-search-link{display:none}}
+@media(max-width:960px){.em-utility-contact span{display:none}.em-main-header{min-height:72px}.em-primary-nav{display:none}.em-mobile-toggle{display:block}.em-header-actions{margin-left:auto}.em-portal-layout{grid-template-columns:1fr;gap:18px}.em-portal-sidebar{position:static}.em-portal-identity{display:flex;align-items:center;gap:13px;padding:13px 15px}.em-portal-identity .em-avatar{margin:0;flex:none}.em-portal-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.em-portal-menu a,.em-portal-menu button{border-right:1px solid #edf0ec}.em-school-nav{gap:2px}.em-school-nav .em-school-nav-exit{margin-left:0}}
+@media(max-width:640px){.em-header-inner,.em-portal-header-inner,.em-school-header-inner,.em-school-main{width:calc(100% - 32px)}.em-utility-inner{min-height:32px}.em-utility-contact{gap:12px}.em-utility-contact a{font-size:10px}.em-utility-links a{padding:0 7px;font-size:10px}.em-brand{min-width:0}.em-brand img{width:38px;height:45px}.em-brand-copy strong{font-size:19px}.em-brand-copy small{font-size:8px;letter-spacing:.08em}.em-apply-button{padding:11px 12px;font-size:10px}.em-mobile-toggle{width:38px;height:38px}.em-portal-header-inner{min-height:67px;gap:12px}.em-portal-brand{min-width:0}.em-portal-brand img,.em-school-brand img{width:36px;height:41px}.em-portal-brand strong,.em-school-brand strong{font-size:17px}.em-portal-brand small,.em-school-brand small{font-size:8px}.em-portal-heading{padding-left:12px}.em-portal-heading strong{font-size:11px}.em-portal-kicker{font-size:8px}.em-portal-back{font-size:0}.em-portal-back span{font-size:18px}.em-portal-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.em-portal-menu a,.em-portal-menu button{font-size:10.5px;padding:9px 10px;min-height:40px}.em-identity-details{min-width:0}.em-portal-identity .em-identity-name{font-size:12px}.em-school-header-inner{min-height:68px;gap:12px}.em-school-title{padding-left:12px}.em-school-title strong{font-size:11px}.em-school-title span{font-size:8px}.em-school-header-actions{gap:9px}.em-school-header-actions a{font-size:10px}.em-school-main{padding-top:16px}.em-school-nav{padding:5px;margin-bottom:18px}.em-school-nav a{padding:9px 8px;font-size:10px}.em-school-nav-divider{width:100%;margin:5px 0 0;padding:8px 8px 2px;border-left:0;border-top:1px solid #e4e8e3}.em-portal-pagebar h1,.em-portal-pagebar h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.em-nav-link,.em-chevron,.em-mobile-toggle span,.em-apply-button{transition:none}}
+
+/* Full-width application canvas behind the portal work areas */
+main.em-portal-container{width:100%;max-width:none;margin:0;padding:28px max(28px,calc((100% - 1280px)/2)) 60px!important;background:#f4f5f2;min-height:calc(100vh - 78px)}
+main.em-school-container{width:100%;max-width:none;margin:0;padding:0!important;background:#f4f5f2;min-height:100vh}
+.em-portal-menu a>span,.em-portal-menu button>span{display:none}
+@media(max-width:640px){main.em-portal-container{padding:18px 16px 42px!important}}
+
+@media(max-width:380px){.em-brand-copy small{display:none}.em-apply-button{padding:10px 9px}.em-utility-links a{padding-inline:5px}}
+
+
+/* Keyboard access and visible focus states */
+.em-skip-link{position:fixed;left:16px;top:8px;z-index:2000;padding:11px 15px;background:#fff;color:#173c31;border:2px solid #c59a4b;transform:translateY(-160%);font:700 13px Arial,Helvetica,sans-serif;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.em-skip-link:focus{transform:translateY(0)}
+.em-nav-link:focus-visible,.em-nav-menu a:focus-visible,.em-mobile-nav a:focus-visible,.em-mobile-nav summary:focus-visible,.em-apply-button:focus-visible,.em-search-link:focus-visible,.em-portal-menu a:focus-visible,.em-school-nav a:focus-visible{outline:3px solid #c59a4b;outline-offset:3px}
+.em-mobile-toggle:focus-visible{outline:3px solid #c59a4b;outline-offset:3px}
+#main-content:focus{outline:none}
+@media(prefers-reduced-motion:reduce){.em-skip-link{transition:none}}
+
+/* Approved Modern International palette for the shared institutional masthead. */
+.em-utility-bar{background:#f7f7f6!important;color:#626262!important;border-bottom:1px solid #ececea}
+.em-utility-contact a,.em-utility-links a{color:#626262!important}
+.em-utility-links a{border-color:#e2e2df}
+.em-site-header{background:rgba(255,255,255,.98)!important;border-bottom:1px solid #ececea!important;box-shadow:0 2px 12px rgba(40,40,40,.035)!important}
+.em-brand,.em-brand-copy strong{color:#343434!important}
+.em-brand-copy small{color:#777!important}
+.em-brand-copy i{color:#c98795!important}
+.em-nav-link{color:#555!important;border-bottom-color:transparent!important}
+.em-nav-link:hover,.em-nav-link:focus-visible,.em-nav-link.is-current,.em-nav-group.is-open>.em-nav-trigger{color:#343434!important;border-bottom-color:#d9a4ae!important}
+.em-nav-menu{border-color:#ececea!important;border-top-color:#d9a4ae!important}
+.em-nav-menu a:hover,.em-nav-menu a:focus-visible{background:#eff9f6!important;color:#343434!important}
+.em-apply-button,.em-mobile-nav .em-mobile-apply{background:#d9a4ae!important;color:#fff!important}
+.em-apply-button:hover{background:#c98795!important}
+.em-apply-button span{color:#fff!important}
+.em-mobile-toggle span{background:#343434!important}
+.em-mobile-nav{border-color:#ececea!important}
+.em-mobile-nav>a,.em-mobile-nav summary{color:#343434!important}
+.em-mobile-nav details>a:hover{color:#343434!important;background:#eff9f6!important}
+
+/* Mobile utility bar: slim contact strip; portal links live in the mobile menu */
+@media(max-width:960px){
+  .em-utility-inner{min-height:0;padding-top:7px;padding-bottom:7px;flex-direction:column;gap:3px;text-align:center}
+  .em-utility-contact{justify-content:center;gap:14px;flex-wrap:nowrap}
+  .em-utility-contact span{display:none}
+  .em-utility-contact a{font-size:11px;white-space:nowrap}
+  .em-utility-links{display:none}
+}
+@media(max-width:380px){
+  .em-utility-contact{gap:10px}
+  .em-utility-contact a{font-size:10px}
+}
+
+/* Smaller Apply button on phones */
+@media(max-width:640px){
+  .em-apply-button{padding:8px 10px;font-size:9.5px;letter-spacing:.02em}
+  .em-apply-button span{display:none}
+}
+@media(max-width:380px){
+  .em-apply-button{padding:7px 8px;font-size:9px}
+}

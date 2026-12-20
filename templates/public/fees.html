@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Fees &amp; payment | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Fees</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Fees &amp; payment</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">How tuition works, when it is charged, and the support available to students.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-[22px] items-start">
+  <div>
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Tuition structure</h2>
+      <p>Each programme runs for one academic year, divided into two semesters. Tuition is charged <strong>per semester</strong> and invoiced by the Finance Office after registration.</p>
+      <ul class="checklist list-none m-0 p-0 grid gap-3">
+        <li><strong>Semester 1</strong> (September–December): first tuition invoice issued at registration.</li>
+        <li><strong>Semester 2</strong> (January–April): second invoice issued at the start of the semester.</li>
+        <li><strong>Resit &amp; examination period</strong> (May–August): resit fees apply only where a resit is required.</li>
+      </ul>
+      <div class="bg-pine-50 border border-pine-200 rounded-[10px] px-5 py-4 mt-5">
+        <p class="text-[15px] text-body mb-0"><strong>Current fee schedule:</strong> fee amounts are confirmed per intake by the Finance Office and communicated in your offer letter and invoice. Contact the Registry or Finance Office for the current schedule before applying.</p>
+      </div>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Payment options</h2>
+      <ul class="checklist list-none m-0 p-0 grid gap-3">
+        <li>Pay in full at the start of each semester, or</li>
+        <li>Arrange an instalment plan with the Finance Office — payment plans must be agreed before the semester begins.</li>
+      </ul>
+      <p class="text-muted text-[14.5px]">Invoices are issued to your student portal. Keep your payment receipts — the Registry may request them during registration.</p>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Scholarships &amp; support</h2>
+      <p>The College considers merit-based scholarships and need-based support on a case-by-case basis. To be considered:</p>
+      <ul class="checklist list-none m-0 p-0 grid gap-3">
+        <li>Apply through the normal admissions process first.</li>
+        <li>Submit a short statement of need or merit to the Registry after receiving your offer.</li>
+        <li>Scholarship decisions are made by the Principal on the recommendation of the Registry and Finance Office.</li>
+      </ul>
+      <p class="text-muted text-[14.5px]">Students facing genuine hardship during their programme should speak to the Registry as early as possible — options exist but deadlines apply.</p>
+    </div>
+  </div>
+
+  <aside class="grid gap-[22px]">
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Key dates</h3>
+      <dl class="m-0">
+        <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-2.5">Semester 1</dt><dd class="m-0 text-[15px]">September – December</dd>
+        <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-2.5">Semester 2</dt><dd class="m-0 text-[15px]">January – April</dd>
+        <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-2.5">Resit period</dt><dd class="m-0 text-[15px]">May – August</dd>
+      </dl>
+    </div>
+    <div class="panel bg-[linear-gradient(150deg,#111827,#1f2937)] text-white rounded-xl p-6">
+      <h3 class="text-white mt-0">Questions about fees?</h3>
+      <p class="text-pine-300 text-[15px]">The Finance Office handles all fee enquiries, invoices and payment plans.</p>
+      <a class="inline-flex items-center justify-center gap-2 px-[22px] py-2.5 rounded-full bg-gold-500 text-pine-950 font-sans font-bold text-[14px] border-2 border-transparent hover:bg-gold-400" href="{{ url_for('public.contact') }}">Contact us</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

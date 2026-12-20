@@ -1,0 +1,42 @@
+{% extends "portal/base.html" %}
+{% block title %}Course registration | The Emery College{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <p class="kicker">Student portal · Academic registration</p>
+  <h1>Course registration</h1>
+  <p class="text-muted">Select the courses you intend to take. Your selections remain pending until Registry reviews them. Prerequisites and approved programme credit limits are checked before submission.</p>
+  {% if terms %}
+  <form method="get" class="bg-white border border-line p-4 mb-5 flex flex-wrap items-end gap-3">
+    <label class="flex-1">Open semester<select name="term_id" class="block w-full border p-2">{% for t in terms %}<option value="{{ t.id }}" {% if selected_term and selected_term.id == t.id %}selected{% endif %}>{{ t.year.name }} · Semester {{ t.semester }}</option>{% endfor %}</select></label>
+    <button class="institution-button institution-button--gold">View courses</button>
+  </form>
+  {% endif %}
+  {% if selected_term %}
+  <form method="post" action="{{ url_for('college_academics.submit_course_registration') }}" class="bg-white border border-line p-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="term_id" value="{{ selected_term.id }}">
+    <h2>{{ selected_term.year.name }} · Semester {{ selected_term.semester }}</h2>
+    <div class="divide-y">
+      {% for m in modules %}{% set row = existing.get(m.id) %}
+      <label class="py-3 flex items-start gap-3">
+        <input type="checkbox" name="module_ids" value="{{ m.id }}" class="mt-1" {% if row and row.status in ('pending','approved') %}checked disabled{% endif %}>
+        <span class="flex-1"><strong>{{ m.code }} · {{ m.title }}</strong><span class="block text-sm text-muted">{{ m.credits }} credits · {{ m.module_type }}{% if prerequisite_map.get(m.id) %} · Requires: {{ prerequisite_map[m.id]|join(', ') }}{% endif %}</span></span>
+        <span class="text-sm font-semibold">{% if row %}{{ row.status|capitalize }}{% else %}Not requested{% endif %}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% if modules %}<button class="institution-button institution-button--gold mt-5">Submit selected courses</button>{% else %}<p>No courses are configured for your programme and semester.</p>{% endif %}
+  </form>
+  {% if existing.values()|selectattr('status','equalto','approved')|list %}<p class="mt-4"><a class="underline font-semibold" href="{{ url_for('college_academics.student_registration_slip',term_id=selected_term.id) }}" target="_blank">Print approved course registration slip</a></p>{% endif %}
+  <section class="bg-white border border-line p-5 mt-5">
+    <h2 class="text-lg">Withdraw a selection</h2>
+    <p class="text-sm text-muted">You can withdraw pending or approved courses during the open add/drop period, provided no marks have been recorded or approved.</p>
+    {% for m in modules %}{% set row = existing.get(m.id) %}{% if row and row.status in ('pending','approved') %}
+    <form method="post" action="{{ url_for('college_academics.withdraw_course_registration',registration_id=row.id) }}" class="border-t py-2 flex justify-between gap-3 items-center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><span>{{ m.code }} · {{ m.title }} — {{ row.status|capitalize }}</span><button class="text-sm underline">Withdraw</button>
+    </form>
+    {% endif %}{% endfor %}
+  </section>
+  {% else %}<div class="bg-white border border-line p-5">No semester is currently accepting course registration. Please check Registry announcements.</div>{% endif %}
+  <p class="mt-5"><a href="{{ url_for('portal.dashboard') }}">← Return to dashboard</a></p>
+</div>
+{% endblock %}

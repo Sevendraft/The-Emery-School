@@ -1,0 +1,66 @@
+{% extends "learning/base.html" %}
+{% block title %}{{ quiz.title }} | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <p class="text-[13.5px] text-muted m-0 mb-1"><a href="{{ url_for('lms.module_page', module_id=m.id) }}">&larr; {{ m.code }} {{ m.title }}</a></p>
+  <h1 class="mb-1">{{ quiz.title }}</h1>
+  <p class="text-muted m-0">{{ quiz.questions|length }} questions &middot; open {{ quiz.opens_at.strftime("%d %b %Y %H:%M") }} – {{ quiz.closes_at.strftime("%d %b %Y %H:%M") }} GMT &middot; one attempt only</p>
+</div>
+
+{% if attempt %}
+<div class="bg-white border border-line p-6 mb-6">
+  <div class="flex items-center gap-5 flex-wrap">
+    <div class="font-serif text-[2.6rem] font-bold text-pine-800 leading-none">{{ result.pct }}%</div>
+    <div>
+      <div class="font-bold text-[1.05rem]">{{ attempt.score }} of {{ result.total }} correct</div>
+      <div class="text-muted text-[14px]">Grade {{ result.letter }} &middot; submitted {{ attempt.submitted_at.strftime("%d %b %Y %H:%M") }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="bg-white border border-line p-6">
+  <h2 class="mt-0">Review</h2>
+  {% for q in questions %}
+  {% set pick = attempt.answers.get(q.id) %}
+  <div class="border border-line border-l-4 {{ 'border-l-[#bfe3cc]' if pick == q.correct else 'border-l-[#f0c9c9]' }} px-5 py-4 mb-3.5">
+    <p class="font-semibold mb-2">{{ loop.index }}. {{ q.text }}</p>
+    <ul class="list-none m-0 p-0">
+      {% for opt in q.options %}
+      <li class="py-1 text-[14.5px] {{ 'font-bold text-[#146c3f]' if loop.index0 == q.correct else ('text-[#a12424]' if loop.index0 == pick else 'text-body') }}">
+        {% if loop.index0 == q.correct %}&#10003; {% elif loop.index0 == pick %}&#10007; {% else %}&mdash; {% endif %}{{ opt }}
+        {% if loop.index0 == q.correct %}<span class="text-[12px] font-bold text-[#146c3f] ml-1">correct</span>{% endif %}
+        {% if loop.index0 == pick and pick != q.correct %}<span class="text-[12px] font-bold text-[#a12424] ml-1">your answer</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="bg-[#fdf3e0] border border-[#ecd9ac] px-5 py-4 mb-6 text-[14.5px]">
+  You have <strong>one attempt</strong>. The quiz opens and closes within the window shown above — submit before it closes.
+</div>
+
+<form method="post" action="{{ url_for('lms.quiz_submit', quiz_id=quiz.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for q, opts in display %}
+  <div class="bg-white border border-line p-6 mb-4">
+    <p class="font-semibold text-[15.5px] mb-3">{{ loop.index }}. {{ q.text }}</p>
+    <div class="grid gap-2">
+      {% for idx, opt in opts %}
+      <label class="flex items-center gap-3 px-4 py-2.5 border border-line cursor-pointer hover:border-pine-500 hover:bg-pine-50 text-[14.5px]">
+        <input type="radio" name="a_{{ q.id }}" value="{{ idx }}" required class="accent-[#3a6854]">
+        {{ opt }}
+      </label>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+  <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 bg-pine-700 text-white font-sans font-bold text-[15px] border-0 cursor-pointer hover:bg-pine-600" type="submit">Submit quiz</button>
+</form>
+{% endif %}
+
+<p class="mt-5"><a class="text-pine-700 font-semibold" href="{{ url_for('lms.module_page', module_id=m.id) }}">&larr; Back to {{ m.code }}</a></p>
+{% endblock %}

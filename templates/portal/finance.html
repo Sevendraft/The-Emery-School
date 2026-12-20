@@ -1,0 +1,104 @@
+{% extends "portal/base.html" %}
+{% block title %}Financial information | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+<h1 class="mb-1">Financial information</h1>
+<p class="text-muted m-0 mb-6">Statement of account — fees billed, amounts paid and your balance per semester.</p>
+
+<div class="bg-white border border-line p-6 mb-6">
+  <div class="flex items-center justify-between gap-4 flex-wrap">
+    <div>
+      <div class="text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-muted">Overall balance</div>
+      <div class="font-serif text-[2rem] font-bold leading-tight {{ 'text-[#146c3f]' if position == 0 and has_entries else ('text-[#8a5a10]' if position < 0 else 'text-pine-800') }}">
+        {% if not has_entries %}—{% elif position == 0 %}Cleared{% else %}GHS {{ '%.2f'|format(position) }}{% endif %}
+      </div>
+    </div>
+    {% if position < 0 %}<span class="text-[11.5px] font-extrabold uppercase px-3 py-1 bg-[#fdf3e0] text-[#8a5a10]">Amount due</span>
+    {% elif position == 0 and has_entries %}<span class="text-[11.5px] font-extrabold uppercase px-3 py-1 bg-[#e7f5ec] text-[#146c3f]">Cleared</span>
+    {% elif position > 0 %}<span class="text-[11.5px] font-extrabold uppercase px-3 py-1 bg-pine-50 text-pine-800 border border-line">Credit balance</span>{% endif %}
+  </div>
+  <p class="text-sm text-muted mt-3 mb-0">
+    {% if not has_entries %}No fees have been billed to your account yet.
+    {% elif position < 0 %}Negative means you still owe this amount across all billed semesters — it moves toward zero as payments are recorded.
+    {% elif position == 0 %}You have no outstanding fees — your account is cleared.
+    {% else %}Positive means you have paid more than required. The extra GHS {{ '%.2f'|format(position) }} is held as credit and will be deducted automatically from your next semester's bill.{% endif %}
+  </p>
+</div>
+
+<div class="bg-white border border-line mb-6">
+  <div class="px-5 py-4 border-b border-line flex items-center justify-between flex-wrap gap-2">
+    <h2 class="m-0 text-[1.05rem]">Fees statement</h2>
+    <a class="text-pine-700 font-semibold text-[14px]" href="{{ url_for('portal.fees_page') }}">Full ledger &rarr;</a>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-[14.5px]">
+      <thead><tr class="border-b border-line text-left">
+        <th class="py-2.5 px-5 text-[11.5px] uppercase text-muted">Academic period</th>
+        <th class="py-2.5 px-5 text-right text-[11.5px] uppercase text-muted">Billed (GHS)</th>
+        <th class="py-2.5 px-5 text-right text-[11.5px] uppercase text-muted">Paid (GHS)</th>
+        <th class="py-2.5 px-5 text-right text-[11.5px] uppercase text-muted">Credit (GHS)</th>
+        <th class="py-2.5 px-5 text-right text-[11.5px] uppercase text-muted">Balance (GHS)</th>
+        <th class="py-2.5 px-5 text-[11.5px] uppercase text-muted">Status</th>
+      </tr></thead>
+      <tbody>
+      {% for term in terms %}{% set f = accounts[term.id] %}
+        <tr class="border-b border-line">
+          <td class="py-3 px-5 font-semibold">{{ term.year.name }} · Semester {{ term.semester }}</td>
+          <td class="py-3 px-5 text-right">{{ '%.2f'|format(f.charged) }}</td>
+          <td class="py-3 px-5 text-right">{{ '%.2f'|format(f.paid) }}</td>
+          <td class="py-3 px-5 text-right">{{ '%.2f'|format(f.credit) if f.credit > 0 else '—' }}</td>
+          <td class="py-3 px-5 text-right font-semibold {{ 'text-[#8a5a10]' if f.balance > 0 else 'text-[#146c3f]' }}">{{ '%.2f'|format(f.balance) }}</td>
+          <td class="py-3 px-5">{% if f.waived %}<span class="text-[11.5px] font-extrabold uppercase px-2.5 py-1 bg-pine-50 text-pine-800 border border-line">Waived</span>{% elif f.cleared %}<span class="text-[11.5px] font-extrabold uppercase px-2.5 py-1 bg-[#e7f5ec] text-[#146c3f]">Cleared</span>{% else %}<span class="text-[11.5px] font-extrabold uppercase px-2.5 py-1 bg-[#fdf3e0] text-[#8a5a10]">Owing</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="py-6 px-5 text-center text-muted">No academic terms have been configured yet.</td></tr>
+      {% endfor %}
+      </tbody>
+      {% if terms %}<tfoot><tr class="border-t-2 border-pine-800 font-bold">
+        <td class="py-3 px-5">Total</td>
+        <td class="py-3 px-5 text-right">GHS {{ '%.2f'|format(billed) }}</td>
+        <td class="py-3 px-5 text-right">GHS {{ '%.2f'|format(paid) }}</td>
+        <td class="py-3 px-5"></td>
+        <td class="py-3 px-5 text-right {{ 'text-[#8a5a10]' if position < 0 else 'text-[#146c3f]' }}">{% if position == 0 and has_entries %}Cleared{% else %}GHS {{ '%.2f'|format(position) }}{% endif %}</td>
+        <td class="py-3 px-5"></td>
+      </tr></tfoot>{% endif %}
+    </table>
+  </div>
+</div>
+
+<div class="bg-white border border-line p-6 mb-6">
+  <h2 class="m-0 mb-4">How to pay</h2>
+  <ol class="list-decimal pl-5 space-y-2 text-[14.5px] text-body m-0">
+    <li>Pay at any recognised bank using your index number <strong>{{ s.index_number }}</strong> as the reference.</li>
+    <li>Collect your bank receipt.</li>
+    <li>Submit the receipt to the <strong>Finance Office</strong> — they will search for your record and log the payment with the receipt number and channel.</li>
+    <li>Your balance updates once the payment is recorded. Keep your receipt until it shows here.</li>
+  </ol>
+  <p class="text-[13.5px] text-muted mt-4 mb-0">Online payment processing is not enabled yet — all payments go through the bank and Finance verification.</p>
+</div>
+
+<div class="bg-white border border-line p-6">
+  <h2 class="m-0 mb-4">Recent payments</h2>
+  <div class="overflow-x-auto">
+    <table class="w-full border-collapse text-[14.5px]">
+      <thead><tr class="border-b border-line text-left">
+        <th class="py-2 pr-4 text-[11.5px] uppercase text-muted">Date</th>
+        <th class="py-2 pr-4 text-[11.5px] uppercase text-muted">Receipt</th>
+        <th class="py-2 pr-4 text-[11.5px] uppercase text-muted">Channel</th>
+        <th class="py-2 text-right text-[11.5px] uppercase text-muted">Amount (GHS)</th>
+      </tr></thead>
+      <tbody>
+      {% for p in payments %}
+        <tr class="border-b border-line">
+          <td class="py-3 pr-4 text-muted">{{ p.created_at.strftime('%d %b %Y') }}</td>
+          <td class="py-3 pr-4">{{ p.receipt_number or '—' }}</td>
+          <td class="py-3 pr-4">{{ p.payment_channel or '—' }}</td>
+          <td class="py-3 text-right">{{ '%.2f'|format(p.pesewas/100) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="py-6 text-center text-muted">No payments recorded yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

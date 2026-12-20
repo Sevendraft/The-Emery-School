@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Search | The Emery College{% endblock %}{% block body %}
+<div class="institution-page-heading"><p class="institution-eyebrow institution-eyebrow--dark">Website search</p><h1>Search The Emery College</h1><p>Find programmes, admissions information, academic resources and institutional updates.</p></div>
+<form class="institution-search-form" action="{{ url_for('public.site_search') }}" method="get"><label for="site-query">Search the website</label><div><input id="site-query" name="q" value="{{ query }}" placeholder="Try a programme name or topic" required><button type="submit">Search</button></div></form>
+{% if query %}<div class="institution-search-results"><h2>Results for “{{ query }}”</h2>{% if results %}{% for item in results %}<a href="{{ item.url }}"><small>{{ item.type }}</small><strong>{{ item.title }}</strong><span>{{ item.description }}</span><b>Open result →</b></a>{% endfor %}{% else %}<p>No matching pages were found. Try a different keyword or browse the main navigation.</p>{% endif %}</div>{% endif %}
+{% endblock %}

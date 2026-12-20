@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Academic calendar | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Academic Calendar</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Academic calendar</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">{{ cal.title }} — key dates for registration, teaching, examinations and results.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="max-w-[860px]">
+  <div class="bg-pine-50 border border-pine-200 px-5 py-4 mb-8 text-[14.5px] text-body">
+    These are <strong>indicative dates</strong> for planning. The Registry confirms the exact calendar for each intake — check your student portal and official notices for confirmed dates.
+  </div>
+
+  {% if cal.intakes %}
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mb-6">
+    <h2 class="mt-0">Admissions intakes</h2>
+    <table class="w-full border-collapse text-[15px]">
+      <tbody>
+        {% for when, what in cal.intakes %}
+        <tr class="border-b border-line last:border-b-0">
+          <td class="py-3 pr-5 align-top w-[220px] font-semibold text-pine-800 whitespace-nowrap">{{ when }}</td>
+          <td class="py-3 text-body">{{ what }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% for term in cal.terms %}
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mb-6">
+    <h2 class="mt-0">{{ term.name }}</h2>
+    <table class="w-full border-collapse text-[15px]">
+      <tbody>
+        {% for when, what in term.events %}
+        <tr class="border-b border-line last:border-b-0">
+          <td class="py-3 pr-5 align-top w-[220px] font-semibold text-pine-800 whitespace-nowrap">{{ when }}</td>
+          <td class="py-3 text-body">{{ what }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Questions about dates?</h2>
+    <p class="text-body">Registration deadlines, examination timetables and resit periods are published on the student portal and by official announcement. For anything urgent, contact the <a href="{{ url_for('public.contact') }}">Registry through the contact page</a>.</p>
+  </div>
+</div>
+{% endblock %}

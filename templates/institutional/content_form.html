@@ -1,0 +1,16 @@
+{% extends "staff/base.html" %}
+{% block title %}{{ 'Edit' if item.id else 'Create' }} content | The Emery College{% endblock %}
+{% block content %}
+<div class="mb-6"><p class="kicker">Content management</p><h1>{{ 'Edit content' if item.id else 'Create content' }}</h1></div>
+<form method="post" enctype="multipart/form-data" class="bg-white border border-line p-6 space-y-5 max-w-4xl">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="grid md:grid-cols-2 gap-4"><label class="field block">Content type<select name="category" required class="w-full border border-line p-3">{% for key,label in categories.items() %}<option value="{{ key }}" {{ 'selected' if item.category==key else '' }}>{{ label }}</option>{% endfor %}</select></label><label class="field block">Title<input name="title" required maxlength="220" value="{{ item.title or '' }}" class="w-full border border-line p-3"></label></div>
+<label class="field block">URL slug<input name="slug" value="{{ item.slug or '' }}" placeholder="Generated from title if left blank" class="w-full border border-line p-3"></label>
+<label class="field block">Short summary<textarea name="summary" rows="2" maxlength="600" class="w-full border border-line p-3">{{ item.summary or '' }}</textarea></label>
+<label class="field block">Full content<textarea name="body" rows="12" required class="w-full border border-line p-3" placeholder="Write clear, verified institutional information.">{{ item.body or '' }}</textarea></label>
+<div class="grid md:grid-cols-2 gap-4"><label class="field block">Event date (optional)<input type="datetime-local" name="event_date" value="{{ item.event_date.strftime('%Y-%m-%dT%H:%M') if item.event_date else '' }}" class="w-full border border-line p-3"></label><label class="field block">Location (optional)<input name="location" value="{{ item.location or '' }}" class="w-full border border-line p-3"></label></div>
+<div class="grid md:grid-cols-2 gap-4"><label class="field block">Image (JPG, PNG or WebP)<input type="file" name="image" accept=".jpg,.jpeg,.png,.webp" class="block w-full"></label><label class="field block">Attachment (PDF, Office document or image)<input type="file" name="attachment" class="block w-full"></label></div>
+<div class="flex flex-wrap gap-6"><label><input type="checkbox" name="published" {{ 'checked' if item.published else '' }}> Publish on public website</label><label><input type="checkbox" name="featured" {{ 'checked' if item.featured else '' }}> Feature this item</label></div>
+<div class="flex gap-3"><button class="institution-button institution-button--gold" type="submit">Save content</button><a class="institution-button institution-button--outline" href="{{ url_for('institutional.content_list') }}">Cancel</a></div>
+</form>
+{% endblock %}

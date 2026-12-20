@@ -1,0 +1,147 @@
+{% extends "school/base.html" %}
+{% block title %}The Emery School International | Preschool &amp; Primary School, Accra{% endblock %}
+{% block content %}
+
+<section class="hero" id="home">
+  <div class="container hero-grid">
+    <div>
+      <h1>The Emery School International</h1>
+      <h2>Building Leaders for the Future</h2>
+      <p>At The Emery School International, we nurture young minds through innovative teaching methods, a safe and inclusive environment, and a curriculum that prepares children for global success. Join our community of learners today.</p>
+      <a class="btn primary large" href="{{ url_for('school.enrol') }}">Enrol Now</a>
+    </div>
+    <div class="hero-image">
+      <img src="{{ url_for('static', filename='img/classroom.png') }}" alt="Illustration of a modern classroom environment at The Emery School International">
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container center">
+    <h2 class="about-title">About The Emery School International</h2>
+    <p class="about-text">Our mission is to provide world-class education that develops critical thinking, creativity, and character in every child. We believe in creating a nurturing environment where students can explore their potential and build a foundation for lifelong learning. As a global institution, we are opening branches across the world.</p>
+    <div class="grid-4">
+      {% for c in about_cards %}
+      <div class="card-image nolink">
+        <img src="{{ url_for('static', filename=c.img) }}" alt="Illustration of {{ c.title }} at The Emery School International" loading="lazy">
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <div class="card-title"><h3>{{ c.title }}</h3></div>
+          <p class="card-text">{{ c.text }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section founder">
+  <div class="container founder-wrapper">
+    <h2 class="founder-heading">About the Founder</h2>
+    <div class="founder-bg"></div>
+    <div class="founder-grid">
+      <div class="founder-text">
+        <p>Apostle Veronica Hadassah Jones is a Powerful, Heavily Annointed Prophet and Visionary Leader of the 21st Century who has many industry activities including a Powerful Apostolic Ministry. She has laid hands on many sick people who received instant healing including people with terminal cancer both in the United Kingdom and in Ghana. Apostle Veronica Hadassah Jones has laid hands on a woman who was dead and she came back to life, the Apostle disappeared quietly whiles a crowd gathered around in amazement as she does not like much attention to herself. This happened in Amarhia, on the Dodowa Road in January 2022. Apostle Veronica Hadassah Jones runs a successful business within the personal care and cosmetics manufacturing industry, she was called into full time Ministry by The Lord Jesus Christ. She is blessed with three handsome sons. Apostle Veronica's love for young children blessed her with this vision of setting up a school which provides comfort and stress-free environment for young children. The Apostle had her secondary school education at St. Mary's Girls Secondary School in Accra, her tertiary education includes a masters degree from Kingston University, London following her first degree from Kwame Nkrumah University of Science and Technology. She has many years experience working in the National Health Service (NHS) in the United Kingdom. She has also worked on International Quality Assurance schemes for medical Laboratories for both England and the World Health Organisation.</p>
+        <p style="margin-top:16px"><strong>Founder of The Emery School International in Accra</strong></p>
+      </div>
+      <div class="founder-image">
+        <img src="{{ url_for('static', filename='img/founder.jpg') }}" alt="Founder of The Emery School International in Accra" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="services">
+  <div class="container center">
+    <h2 class="services-title">Our Services</h2>
+    <p class="services-subtext">Quality education for every stage of early childhood</p>
+    <div class="grid-2 services-grid">
+      {% for s in services %}
+      <div class="service-card">
+        <div class="service-icon" style="background:{{ s.bg }}">
+          {% if loop.first %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+          {% endif %}
+        </div>
+        <h3>{{ s.title }}</h3>
+        <p class="service-text">{{ s.text }}</p>
+        <ul class="service-list">
+          {% for item in s.list %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" id="clubs">
+  <div class="container center">
+    <h2 class="services-title">After-School Clubs &amp; Activities</h2>
+    <p class="services-subtext">Enriching activities that spark creativity and develop new skills</p>
+    <div class="clubs-grid">
+      {% for c in clubs %}
+      <a class="card-image" href="{{ url_for('school.enrol', interest=c.interest) }}" title="Enrol for {{ c.title }}">
+        <img src="{{ url_for('static', filename=c.img) }}" alt="Illustration of {{ c.title }} at The Emery School International" loading="lazy">
+        <div class="card-overlay"></div>
+        <div class="card-content">
+          <div class="card-title"><h3>{{ c.title }}</h3></div>
+          <p class="card-text">{{ c.text }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section gradient" id="why-choose-us">
+  <div class="container center">
+    <h2 class="section-title">Why Choose Us</h2>
+    <p class="section-subtext">What makes The Emery School International special</p>
+    <div class="grid-4">
+      {% for w in why %}
+      <div class="why-card">
+        <div class="why-icon">
+          {% if loop.index == 1 %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+          {% elif loop.index == 2 %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+          {% elif loop.index == 3 %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20Z"/></svg>
+          {% else %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg>
+          {% endif %}
+        </div>
+        <h3>{{ w.title }}</h3>
+        <p>{{ w.text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="college-promo">
+  <div class="container college-promo-card">
+    <div class="college-promo-text">
+      <p class="college-promo-eyebrow">ADMISSIONS IN PROGRESS</p>
+      <h2>The Emery College</h2>
+      <p>The Emery College, our sister institution for higher education, is currently admitting applicants for its professional certificate programmes in computing and technology. Visit the college website to learn more and begin your application.</p>
+      <a class="btn primary large" href="{{ url_for('public.home') }}">Visit The Emery College <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="college-promo-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 10v6"/></svg>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container center" style="display:flex;flex-direction:column;align-items:center">
+    <h2 class="cta-title">Ready to Enrol Your Child?</h2>
+    <p class="cta-subtext">Join our community of passionate learners and give your child the gift of exceptional education</p>
+    <p class="cta-info">Our enrolment procedure is quick and easy — just fill out our online enrolment form and we will be in touch.</p>
+    <a class="cta-button" href="{{ url_for('school.enrol') }}">Start Enrolment Process</a>
+  </div>
+</section>
+
+{% endblock %}

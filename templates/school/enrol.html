@@ -1,0 +1,127 @@
+{% extends "school/base.html" %}
+{% block title %}Enroll Your Child at The Emery School International | Accra{% endblock %}
+{% block content %}
+
+<div class="page">
+  <div class="container">
+    <div class="form-card">
+      <div class="form-card-inner">
+        <div class="logo-icon-2"><img class="school-crest-2" src="{{ url_for('static', filename='img/logo.png') }}" alt="The Emery School International official logo"></div>
+        <h1>Enroll Your Child at The Emery School International</h1>
+        <p class="subtitle">Apply for admission at The Emery School International in East Legon Hills, Accra. Simple enrolment for preschool and primary school with a British curriculum. Please fill in the details below.</p>
+
+        {% if request.args.get('interest') %}
+        <div class="notice">Enrolling for: <strong>{{ request.args.get('interest') }}</strong></div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+          <div class="grid-2 dob-age">
+            <div class="form-group full">
+              <label for="child_name">Name of child</label>
+              <input id="child_name" name="child_name" type="text" value="{{ values.child_name }}" placeholder="First name and last name" class="{{ 'invalid' if errors.child_name }}">
+              {% if errors.child_name %}<small class="error-text">{{ errors.child_name }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="dob">Date of Birth</label>
+              <input id="dob" name="dob" type="date" value="{{ values.dob }}" max="{{ now_date }}" class="{{ 'invalid' if errors.dob }}">
+              {% if errors.dob %}<small class="error-text">{{ errors.dob }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="age_display">Age</label>
+              <input id="age_display" type="text" value="{{ age_display }}" readonly>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="brief_background">Brief educational background</label>
+            <textarea id="brief_background" name="brief_background" rows="3" placeholder="Nursery, kindergarten or previous school attended">{{ values.brief_background }}</textarea>
+          </div>
+
+          <div class="grid-2 parent-info">
+            <div class="form-group">
+              <label for="parent_first_name">Parent/Guardian First name</label>
+              <input id="parent_first_name" name="parent_first_name" type="text" value="{{ values.parent_first_name }}" class="{{ 'invalid' if errors.parent_first_name }}">
+              {% if errors.parent_first_name %}<small class="error-text">{{ errors.parent_first_name }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="parent_last_name">Parent/Guardian Last name</label>
+              <input id="parent_last_name" name="parent_last_name" type="text" value="{{ values.parent_last_name }}" class="{{ 'invalid' if errors.parent_last_name }}">
+              {% if errors.parent_last_name %}<small class="error-text">{{ errors.parent_last_name }}</small>{% endif %}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="parent_title">Title</label>
+              <select id="parent_title" name="parent_title">
+                {% for t in titles %}<option value="{{ t }}"{% if values.parent_title == t %} selected{% endif %}>{{ t or "Select title" }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="parent_occupation">Occupation</label>
+              <input id="parent_occupation" name="parent_occupation" type="text" value="{{ values.parent_occupation }}">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contact_address">Contact address</label>
+            <input id="contact_address" name="contact_address" type="text" value="{{ values.contact_address }}">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="mobile">Mobile telephone number (WhatsApp)</label>
+              <input id="mobile" name="mobile" type="tel" value="{{ values.mobile }}" placeholder="e.g. 024 000 0000" class="{{ 'invalid' if errors.mobile }}">
+              {% if errors.mobile %}<small class="error-text">{{ errors.mobile }}</small>{% endif %}
+            </div>
+            <div class="form-group">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" value="{{ values.email }}" class="{{ 'invalid' if errors.email }}">
+              {% if errors.email %}<small class="error-text">{{ errors.email }}</small>{% endif %}
+            </div>
+          </div>
+
+          <div class="interests">
+            <p>Please indicate your interest:</p>
+            <div class="checkbox-grid">
+              {% for i in interests %}
+              <label class="checkbox-item">
+                <input type="checkbox" name="interests" value="{{ i }}"{% if i in selected or request.args.get('interest') == i %} checked{% endif %}>
+                <span>{{ i }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:20px">
+            <label for="documents">Supporting documents <span style="color:#999;font-weight:normal">(optional)</span></label>
+            <input id="documents" name="documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.zip,.docx,.pptx">
+            <small style="color:#999">Birth certificate, previous school report or medical note — PDF, JPG, PNG, ZIP, DOCX or PPTX, up to 5 files.</small>
+            {% if errors.documents %}<small class="error-text">{{ errors.documents }}</small>{% endif %}
+          </div>
+
+          <button class="submit-btn" type="submit">Submit</button>
+        </form>
+
+        <p style="text-align:center;color:#999;font-size:13px;margin-top:20px">Already enrolled or have questions? Call <a href="tel:+233500693889">+233 50 069 3889</a> or email <a href="mailto:edu@theemeryschool.com">edu@theemeryschool.com</a>.</p>
+        <p style="text-align:center;color:#999;font-size:13px;margin-top:8px">Parents and students can sign in to the <strong>School Management System (EMS)</strong>:
+        <a href="{{ url_for('school_system.parent_login') }}">Parent portal</a> &middot;
+        <a href="{{ url_for('school_system.student_login') }}">Student portal</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('dob').addEventListener('change', function () {
+  var out = document.getElementById('age_display');
+  if (!this.value) { out.value = ''; return; }
+  var d = new Date(this.value), n = new Date();
+  var age = n.getFullYear() - d.getFullYear();
+  if (n.getMonth() - d.getMonth() < 0 || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) age--;
+  out.value = age >= 0 ? age + ' years' : '';
+});
+</script>
+{% endblock %}

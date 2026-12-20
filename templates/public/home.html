@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}The Emery College | Higher Education, Accra{% endblock %}
+{% block hero %}
+<section class="univet-hero emery-centred-hero" aria-label="Welcome to The Emery College">
+  <img class="emery-centred-hero__image" src="{{ url_for('static', filename='img/classroom.png') }}" alt="Learners taking part in a classroom activity" fetchpriority="high">
+  <div class="emery-centred-hero__shade" aria-hidden="true"></div>
+  <div class="univet-container emery-centred-hero__content">
+    <p class="univet-kicker">THE EMERY COLLEGE · ACCRA, GHANA</p>
+    <h1>Higher education for a global future</h1>
+    <p>Professional and career-focused programmes in information technology and computing — February and September intakes, on a campus in Accra.</p>
+    <div class="univet-actions"><a class="univet-btn" href="{{ url_for('apply') }}">Apply now <span>↗</span></a><a class="univet-btn univet-btn--ghost" href="{{ url_for('public.programme_directory') }}">Explore programmes</a></div>
+  </div>
+</section>
+<section class="univet-quicklinks"><div class="univet-container univet-quicklinks__grid">
+  <a href="{{ url_for('public.admissions') }}"><span class="univet-quick-icon">01</span><span><strong>Admissions</strong><small>Begin your application</small></span><b>↗</b></a>
+  <a href="{{ url_for('public.requirements') }}"><span class="univet-quick-icon">02</span><span><strong>Entry requirements</strong><small>GCSE or equivalent</small></span><b>↗</b></a>
+  <a href="{{ url_for('public.academic_calendar') }}"><span class="univet-quick-icon">03</span><span><strong>Academic calendar</strong><small>Intakes &amp; key dates</small></span><b>↗</b></a>
+  <a href="{{ url_for('public.visit') }}"><span class="univet-quick-icon">04</span><span><strong>Visit campus</strong><small>Tours &amp; open days</small></span><b>↗</b></a>
+</div></section>
+{% endblock %}
+{% block main_class %}!max-w-none !p-0 !m-0{% endblock %}
+{% block body %}
+<main class="emery-home">
+  <section class="eh-intro">
+    <div class="eh-wrap eh-intro__grid">
+      <div class="eh-intro__image"><img src="{{ url_for('static', filename='img/teachers.png') }}" alt="Lecturers supporting students at The Emery College" loading="lazy"></div>
+      <div class="eh-intro__copy">
+        <p class="eh-eyebrow">THE EMERY COLLEGE · ACCRA, GHANA</p>
+        <h2>Education with purpose. Opportunities for every stage.</h2>
+        <p>The Emery College delivers professional, career-focused higher education with a current emphasis on information technology and computing. As part of a growing international network of schools and colleges, we are opening branches across the globe — beginning in Accra, Ghana.</p>
+        <a class="eh-link" href="{{ url_for('public.college') }}">About the College <span>→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="eh-programmes">
+    <div class="eh-wrap">
+      <div class="eh-section-heading eh-section-heading--row"><div><p class="eh-eyebrow">PROGRAMMES</p><h2>Find your area of study</h2><p>Explore the programmes currently offered by The Emery College.</p></div><a class="eh-link" href="{{ url_for('public.programme_directory') }}">All programmes <span>→</span></a></div>
+      <div class="eh-programme-list">
+        {% for p in programmes[:6] %}<a href="{{ url_for('public.programme', code=p[0]) }}"><span class="eh-programme-index">{{ '%02d'|format(loop.index) }}</span><strong>{{ p[1] }}</strong><span class="eh-programme-arrow">→</span></a>{% else %}<p>Programme information will be published here. Please contact the College for current offerings.</p>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="eh-divisions" aria-label="Study with us">
+    <div class="eh-wrap">
+      {% set open_intakes = intakes.values()|selectattr('state', 'equalto', 'open')|list %}
+      {% set scheduled_intakes = intakes.values()|selectattr('state', 'equalto', 'scheduled')|list %}
+      <div class="eh-section-heading">
+        <p class="eh-eyebrow">ADMISSIONS</p>
+        {% if open_intakes %}
+        <h2>Admissions open for {{ open_intakes|map(attribute='label')|join(' and ') }}</h2>
+        <p>Applications are now being accepted{% if scheduled_intakes %}; the {{ scheduled_intakes|map(attribute='label')|join(' and ') }} intake opens soon{% endif %}.</p>
+        {% elif scheduled_intakes %}
+        <h2>Admissions open {{ scheduled_intakes[0].opens.strftime('%d %B %Y') }}</h2>
+        <p>Applications for the {{ scheduled_intakes|map(attribute='label')|join(' and ') }} intake open soon.</p>
+        {% else %}
+        <h2>Admissions</h2>
+        <p>Applications are currently closed. Please check back when the next intake opens.</p>
+        {% endif %}
+      </div>
+      <div class="eh-division-grid">
+        <article class="eh-division">
+          <p class="eh-number">01 / FEBRUARY</p><h3>February intake</h3>
+          <p>Applications open ahead of the February start. Check the academic calendar for key dates.</p>
+          {% set s = intakes['2027-02'] %}
+          <p class="eh-intake-status eh-intake-status--{{ s.state }}">{% if s.state == 'open' %}Applications open now{% elif s.state == 'scheduled' %}Applications open {{ s.opens.strftime('%d %B %Y') }}{% else %}Applications closed{% endif %}</p>
+          <a class="eh-link" href="{{ url_for('public.academic_calendar') }}">View calendar <span>→</span></a>
+        </article>
+        <article class="eh-division">
+          <p class="eh-number">02 / SEPTEMBER</p><h3>September intake</h3>
+          <p>Our main intake each year. Entry begins with GCSE or an equivalent qualification.</p>
+          {% set s = intakes['2027-09'] %}
+          <p class="eh-intake-status eh-intake-status--{{ s.state }}">{% if s.state == 'open' %}Applications open now{% elif s.state == 'scheduled' %}Applications open {{ s.opens.strftime('%d %B %Y') }}{% else %}Applications closed{% endif %}</p>
+          <a class="eh-link" href="{{ url_for('public.requirements') }}">Entry requirements <span>→</span></a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="eh-updates">
+    <div class="eh-wrap eh-updates__grid">
+      <div><div class="eh-section-heading"><p class="eh-eyebrow">LATEST NEWS</p><h2>News &amp; announcements</h2></div>
+        {% for item in news[:3] %}<article class="eh-news-item"><p class="eh-news-meta">{{ item.tag }}{% if item.date %} · {{ item.date }}{% endif %}</p><h3><a href="{{ item.url }}">{{ item.title }}</a></h3><p>{{ item.body }}</p></article>{% else %}<p>News and official announcements will be published here.</p>{% endfor %}
+        <a class="eh-link" href="{{ url_for('public.news') }}">View all news <span>→</span></a>
+      </div>
+      <aside class="eh-notice"><p class="eh-eyebrow">START HERE</p><h2>Information for applicants</h2><p>Find admission guidance, entry requirements and the steps to begin an application.</p><a class="eh-notice__link" href="{{ url_for('public.admissions') }}">Admissions information <span>→</span></a><a class="eh-notice__link" href="{{ url_for('apply') }}">Apply to the College <span>→</span></a><a class="eh-notice__link" href="{{ url_for('lms.login') }}" target="_blank" rel="noopener noreferrer">EMS — student &amp; staff portal <span>→</span></a><a class="eh-notice__link" href="{{ url_for('public.contact') }}">Contact our team <span>→</span></a></aside>
+    </div>
+  </section>
+
+  <section class="eh-services" aria-label="Institutional services">
+    <div class="eh-wrap">
+      <div class="eh-section-heading"><p class="eh-eyebrow">INSTITUTIONAL SERVICES</p><h2>Explore more from the College</h2></div>
+      <div class="eh-service-links">
+        <a href="{{ url_for('public.campuses') }}">Campuses <span>→</span></a>
+        <a href="{{ url_for('public.events') }}">Events &amp; calendar <span>→</span></a>
+        <a href="{{ url_for('public.library') }}">Library &amp; resources <span>→</span></a>
+        <a href="{{ url_for('public.research') }}">Research &amp; projects <span>→</span></a>
+        <a href="{{ url_for('public.careers') }}">Careers <span>→</span></a>
+        <a href="{{ url_for('public.alumni') }}">Alumni <span>→</span></a>
+        <a href="{{ url_for('public.contact') }}">Contact the College <span>→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

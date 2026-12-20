@@ -1,0 +1,21 @@
+{% extends "school/base.html" %}
+{% block title %}Enrolment Received | The Emery School International{% endblock %}
+{% block content %}
+
+<div class="page">
+  <div class="container center" style="max-width:640px">
+    <div style="width:80px;height:80px;border-radius:50%;background:#cff5e7;color:#d8a7b1;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 24px">&#10003;</div>
+    <h1 style="color:#333;font-size:36px">Enrolment received</h1>
+    <p style="color:#666;font-size:17px;line-height:1.7">Thank you — we've received the enrolment details for <strong>{{ child_name }}</strong>. Our admissions team will contact you on the mobile number or email you provided.</p>
+    <p style="color:#999;font-size:14px">A confirmation has been emailed to <strong>{{ email }}</strong> with your reference number.</p>
+    <div class="status-card" style="margin-top:24px;text-align:center">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#999;margin-bottom:8px">Your reference</div>
+      <div style="font-weight:700;color:#333;font-size:26px;letter-spacing:.05em">{{ reference }}</div>
+    </div>
+    <div style="margin-top:32px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <a class="cta-button" href="{{ url_for('school.home') }}">Back to The Emery School</a>
+      <a class="btn primary" href="{{ url_for('school.status') }}" style="display:inline-block;text-decoration:none">Check enrolment status</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

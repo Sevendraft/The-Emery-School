@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Contact | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Contact</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Contact us</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">Questions about programmes, admissions, fees or visiting campus — send us a message or reach us directly.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-[22px] items-start">
+  <div class="grid gap-[22px]">
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Visit us</h3>
+      <ul class="footer-contact list-none m-0 p-0">
+        <li class="flex gap-2.5 items-start mb-[9px] text-[15px]">Audu Road, East Legon Hills, Accra, Ghana</li>
+        <li class="flex gap-2.5 items-start mb-[9px] text-[15px]"><a href="tel:+233500693889">+233 50 069 3889</a></li>
+        <li class="flex gap-2.5 items-start mb-[9px] text-[15px]"><a href="mailto:edu@theemeryschool.com">edu@theemeryschool.com</a></li>
+        <li class="flex gap-2.5 items-start text-[15px]">Office hours: Monday–Friday, 8:00am–4:00pm</li>
+      </ul>
+    </div>
+    <div class="panel overflow-hidden rounded-xl border border-line shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <iframe class="w-full h-[280px] border-0" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://www.google.com/maps?q=East+Legon+Hills+Accra+Ghana&output=embed" title="Map to The Emery campus"></iframe>
+    </div>
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Looking for something specific?</h3>
+      <ul class="list-none m-0 p-0 grid gap-2 text-[15px]">
+        <li><a href="{{ url_for('public.requirements') }}">Entry requirements</a></li>
+        <li><a href="{{ url_for('public.fees') }}">Fees &amp; payment</a></li>
+        <li><a href="{{ url_for('public.visit') }}">Plan a campus visit</a></li>
+        <li><a href="{{ url_for('applicant.register') }}">Apply for a programme</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]" id="sent">
+    <h2>Send us a message</h2>
+    <form method="post" action="{{ url_for('public.contact') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+        <div class="field mb-[18px]">
+          <label for="name">Full name</label>
+          <input id="name" name="name" required maxlength="150">
+        </div>
+        <div class="field mb-[18px]">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required maxlength="254">
+        </div>
+      </div>
+      <div class="field mb-[18px]">
+        <label for="phone">Phone (optional)</label>
+        <input id="phone" name="phone" maxlength="30">
+      </div>
+      <div class="field mb-[18px]">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" required maxlength="5000"></textarea>
+      </div>
+      <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit">Send message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

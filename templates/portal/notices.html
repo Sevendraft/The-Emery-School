@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}
+{% block title %}Notices | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+
+<h1 class="mb-1">Notices</h1>
+<p class="text-muted m-0 mb-6">All announcements for you — college-wide and from your course lecturers.</p>
+
+{% for n in items %}
+<div class="bg-white border border-line border-l-4 border-l-gold-500 px-5 py-4 mb-3.5">
+  <div class="flex items-center justify-between gap-3 flex-wrap mb-1.5">
+    <span class="text-[12px] font-bold tracking-[0.08em] uppercase text-gold-600">{{ labels.get(n.module_id, "College-wide") }}</span>
+    <span class="text-[12.5px] text-muted font-semibold">{{ n.created_at.strftime("%d %b %Y") }}</span>
+  </div>
+  <h3 class="text-[1.05rem] mb-1">{{ n.title }}</h3>
+  {% if n.body %}<p class="mb-0">{{ n.body }}</p>{% endif %}
+</div>
+{% else %}
+<div class="bg-white border border-line p-8 text-center text-muted">No notices yet.</div>
+{% endfor %}
+{% endblock %}

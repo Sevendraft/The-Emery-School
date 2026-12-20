@@ -1,0 +1,9 @@
+{% extends "staff/base.html" %}
+{% block title %}Engagement records | The Emery College{% endblock %}
+{% block content %}
+<p class="kicker">Institutional administration</p><h1>Community engagement</h1>
+{% for title,rows in [('Newsletter subscribers',subscribers),('Alumni registrations',alumni),('Career applications',applications),('Event registrations',registrations)] %}
+<section class="bg-white border border-line mt-6 p-5 overflow-x-auto"><h2 class="text-xl">{{ title }} <span class="text-muted text-sm">({{ rows|length }})</span></h2>
+<table class="w-full text-sm"><tbody>{% for row in rows %}<tr class="border-t border-line"><td class="py-3 pr-4 font-semibold">{% if row.email %}{{ row.email }}{% endif %}{% if row.full_name %}<br><span class="font-normal text-muted">{{ row.full_name }}</span>{% endif %}</td><td class="py-3 pr-4">{% if row.programme %}{{ row.programme }}{% elif row.vacancy %}{{ row.vacancy.title }}{% elif row.event %}{{ row.event.title }}{% elif row.active is defined %}{{ 'Active' if row.active else 'Unsubscribed' }}{% endif %}</td><td class="py-3 text-muted">{% if row.consented_at %}{{ row.consented_at.strftime('%d %b %Y') }}{% elif row.submitted_at %}{{ row.submitted_at.strftime('%d %b %Y') }}{% elif row.registered_at %}{{ row.registered_at.strftime('%d %b %Y') }}{% endif %}{% if row.cv_filename is defined and row.cv_filename %}<br><a href="{{ url_for('institutional.career_cv',application_id=row.id) }}">Download CV</a>{% endif %}</td></tr>{% else %}<tr><td class="py-4 text-muted">No records yet.</td></tr>{% endfor %}</tbody></table></section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "auth_base.html" %}
+{% block title %}Staff sign-in | The Emery College{% endblock %}
+{% block portal_label %}Staff & Registry Portal{% endblock %}
+{% block auth_content %}
+<div class="max-w-[460px] mx-auto mt-[30px] mb-2.5">
+  <div class="form-card">
+    <h1>Staff sign in</h1>
+    <p class="mb-[22px]">Secure access for authorised College staff.</p>
+    <form method="post" action="{{ url_for('review.login') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-[18px]">
+        <label for="staff-email">Staff email</label>
+        <input id="staff-email" name="email" type="email" required autocomplete="username" placeholder="Enter your staff email">
+      </div>
+      <div class="field mb-[18px]">
+        <label for="staff-password">Password</label>
+        <div class="password-wrap"><input id="staff-password" name="password" type="password" required autocomplete="current-password"><button class="password-toggle" type="button" data-password-toggle="staff-password" aria-label="Show password">Show</button></div>
+      </div>
+      <label class="flex items-center gap-2 text-sm mb-5"><input type="checkbox" name="remember_me" class="h-4 w-4"> Remember me</label>
+      <button type="submit" class="w-full">Sign in</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

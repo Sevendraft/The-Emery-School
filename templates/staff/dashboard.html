@@ -1,0 +1,98 @@
+{% extends "staff/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}Staff dashboard | The Emery College{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="mb-1">{{ "Admissions" if role in ["registry", "committee"] else role|capitalize }} dashboard</h1>
+  <p class="text-muted m-0">Signed in as <strong>{{ g.staff.email }}</strong> &middot; {{ g.staff.role|capitalize }}</p>
+</div>
+
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
+  {% if role in ["registry", "committee"] %}
+  <a href="{{ url_for('review.applications') }}" class="bg-white border border-line p-5 hover:border-gold-500 hover:no-underline transition block">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.pending }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Pending applications</div>
+  </a>
+  <a href="{{ url_for('review.applications') }}" class="bg-white border border-line p-5 hover:border-gold-500 hover:no-underline transition block">
+    <div class="font-serif text-[2rem] font-bold text-gold-600 leading-none">{{ stats.offered }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Offers awaiting answer</div>
+  </a>
+  <a href="{{ url_for('review.enquiries') }}" class="bg-white border border-line p-5 hover:border-gold-500 hover:no-underline transition block">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.enquiries }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">New school enquiries</div>
+  </a>
+  <a href="{{ url_for('review.messages') }}" class="bg-white border border-line p-5 hover:border-gold-500 hover:no-underline transition block">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.messages }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Contact messages</div>
+  </a>
+  <a href="{{ url_for('portal.students') }}" class="bg-white border border-line p-5 hover:border-gold-500 hover:no-underline transition block">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.students }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Registered students</div>
+  </a>
+  {% elif role == "lecturer" %}
+  <a href="{{ url_for('learning.teaching') }}" class="bg-white border border-line p-5 hover:border-gold-500 hover:no-underline transition block">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.modules }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">My courses</div>
+  </a>
+  <div class="bg-white border border-line p-5">
+    <div class="font-serif text-[2rem] font-bold text-gold-600 leading-none">{{ stats.submissions }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Submissions to mark</div>
+  </div>
+  <div class="bg-white border border-line p-5">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.students }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Students</div>
+  </div>
+  {% else %}
+  <div class="bg-white border border-line p-5">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.students }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Students</div>
+  </div>
+  <div class="bg-white border border-line p-5">
+    <div class="font-serif text-[2rem] font-bold text-pine-800 leading-none">{{ stats.entries }}</div>
+    <div class="text-[12.5px] font-semibold tracking-[0.08em] uppercase text-muted mt-2">Fee ledger entries</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  {% if recent_apps %}
+  <div class="bg-white border border-line">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-line">
+      <h2 class="m-0 text-[1.05rem]">Latest applications</h2>
+      <a class="text-pine-700 font-semibold text-[14px]" href="{{ url_for('review.applications') }}">View all &rarr;</a>
+    </div>
+    <table class="w-full border-collapse text-[14.5px]">
+      <tbody>
+      {% for a in recent_apps %}
+      <tr class="border-b border-line last:border-b-0 hover:bg-pine-50">
+        <td class="px-5 py-3"><a class="font-semibold text-pine-800" href="{{ url_for('review.detail', app_id=a.id) }}">{{ a.full_name }}</a><br><span class="text-muted text-[13px]">{{ a.reference }} &middot; {{ a.programme_code }}</span></td>
+        <td class="px-5 py-3 text-right">{{ ui.status_badge(a.status) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if recent_enquiries %}
+  <div class="bg-white border border-line">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-line">
+      <h2 class="m-0 text-[1.05rem]">Latest school enquiries</h2>
+      <a class="text-pine-700 font-semibold text-[14px]" href="{{ url_for('review.enquiries') }}">View all &rarr;</a>
+    </div>
+    <table class="w-full border-collapse text-[14.5px]">
+      <tbody>
+      {% for e in recent_enquiries %}
+      <tr class="border-b border-line last:border-b-0 hover:bg-pine-50">
+        <td class="px-5 py-3"><strong>{{ e.child_name }}</strong><br><span class="text-muted text-[13px]">{{ e.parent_name }} &middot; {{ e.reference }}</span></td>
+        <td class="px-5 py-3 text-right">{{ ui.status_badge(e.status) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

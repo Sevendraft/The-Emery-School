@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Student handbook | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Handbook</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Student handbook</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">How you're assessed, graded and progressed through your programme.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-[22px] items-start">
+  <div>
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Grading scale</h2>
+      <p>Each course produces a mark out of 100, converted to a letter grade and grade point.</p>
+      <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[15px]">
+        <thead>
+          <tr class="border-b-2 border-pine-800 text-left">
+            <th class="py-3 pr-4">Mark</th><th class="py-3 pr-4">Grade</th><th class="py-3">Grade point</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for low, letter, point in scale %}
+          <tr class="border-b border-line">
+            <td class="py-2.5 pr-4">{{ low }}{% if low == 80 %} and above{% elif low == 0 %} – 49{% else %} – {{ low + 4 if low < 80 else '' }}{% endif %}</td>
+            <td class="py-2.5 pr-4 font-semibold">{{ letter }}</td>
+            <td class="py-2.5">{{ point }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="text-[13.5px] text-muted">A pass requires a mark of 50 or above. Where a course includes a practical component, a practical mark below 50 is an automatic fail regardless of the overall mark.</p>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>How your mark is calculated</h2>
+      <p>Different course types weight continuous assessment, practical work and examinations differently:</p>
+      <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-[15px]">
+        <thead>
+          <tr class="border-b-2 border-pine-800 text-left">
+            <th class="py-3 pr-4">Course type</th><th class="py-3">Components</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-line align-top"><td class="py-3 pr-4 font-semibold">Specialist</td><td class="py-3">Continuous assessment 20% · Practical 50% · Written exam 30%</td></tr>
+          <tr class="border-b border-line align-top"><td class="py-3 pr-4 font-semibold">Professional</td><td class="py-3">Continuous assessment 40% · Portfolio 40% · End-of-semester exam 20%</td></tr>
+          <tr class="border-b border-line align-top"><td class="py-3 pr-4 font-semibold">Capstone</td><td class="py-3">Artefact 40% · Report 20% · Defence 30% · Process 10%</td></tr>
+          <tr class="border-b border-line align-top"><td class="py-3 pr-4 font-semibold">Attachment</td><td class="py-3">Supervisor 40% · Logbook 20% · Report 30% · Presentation 10%</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Classification</h2>
+      <p>Your final grade is based on your cumulative GPA (CGPA) across all courses:</p>
+      <ul class="checklist list-none m-0 p-0 grid gap-2.5">
+        <li><strong>Distinction</strong> — CGPA 3.50 and above</li>
+        <li><strong>Merit</strong> — CGPA 3.00 – 3.49</li>
+        <li><strong>Credit</strong> — CGPA 2.00 – 2.99</li>
+        <li><strong>Pass</strong> — CGPA 1.00 – 1.99</li>
+      </ul>
+    </div>
+  </div>
+
+  <aside class="grid gap-[22px]">
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Attendance</h3>
+      <p class="text-[15px] text-body">Where a class register is required, the College provides a printed sign-in sheet for students to sign. The signed paper register is retained by the lecturer or Registry; attendance is not marked in the student portal. Any formal attendance requirements will be communicated by Registry.</p>
+    </div>
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Resits</h3>
+      <p class="text-[15px] text-body">Failed courses may be resat in the May–August resit period. A resit mark is capped at grade D unless extenuating circumstances are approved by the Academic Board.</p>
+    </div>
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Approvals</h3>
+      <p class="text-[15px] text-body">Course results are reviewed and approved by the Academic Board before they appear as final. Your portal shows approved results only.</p>
+    </div>
+    <div class="panel bg-pine-50 border border-pine-200 rounded-xl p-6">
+      <h3 class="mt-0">Questions?</h3>
+      <p class="text-[15px] text-body">Students can raise academic or class-register queries through their lecturer or the Registry.</p>
+      <a class="text-pine-700 font-semibold text-[15px]" href="{{ url_for('public.contact') }}">Contact the College</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

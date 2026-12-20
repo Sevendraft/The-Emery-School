@@ -1,0 +1,33 @@
+{% extends "staff/base.html" %}
+{% block title %}College Academic Registry | The Emery College{% endblock %}
+{% block content %}
+<div class="em-command">
+  <header class="em-command-hero"><div><div class="em-kicker">THE EMERY COLLEGE <span>／</span> ACADEMIC AFFAIRS</div><h1>Academic Registry</h1><p>Institution-wide academic administration, student records and academic governance.</p></div><div class="em-session"><small>ACTIVE ACADEMIC YEAR</small><strong>{{ current_year.name if current_year else 'Not configured' }}</strong><span>{{ 'Current session' if current_year else 'Configure the academic calendar to begin' }}</span></div></header>
+  <section class="em-metrics">
+    <a href="{{ url_for('portal.students') }}"><span>STUDENT RECORDS</span><b>{{ stats.students }}</b><small>College student profiles</small></a>
+    <a href="{{ url_for('college_academics.registry_programmes') }}"><span>PROGRAMMES</span><b>{{ stats.programmes }}</b><small>Academic programmes</small></a>
+    <a href="{{ url_for('learning.teaching') if g.staff.role == 'registry' else url_for('college_academics.registry_programmes') }}"><span>COURSE COURSES</span><b>{{ stats.modules }}</b><small>College course catalogue</small></a>
+    <a href="{{ url_for('college_academics.registry_examinations') }}"><span>UPCOMING EXAMS</span><b>{{ stats.upcoming_exams }}</b><small>Scheduled examinations</small></a>
+  </section>
+  <section class="em-work"><div class="em-section-title"><div><span>REGISTRY WORK QUEUE</span><h2>Pending attention</h2></div><span class="em-live">LIVE COUNTS</span></div><div class="em-queue">
+    <a href="{{ url_for('review.applications') }}"><span>College admissions</span><b>{{ stats.pending_admissions }}</b><small>Applications to review</small></a>
+    <a href="{{ url_for('college_academics.registry_registrations') }}"><span>Course registrations</span><b>{{ stats.pending_registrations }}</b><small>Awaiting approval</small></a>
+    {% if g.staff.role == 'registry' %}<a href="{{ url_for('portal.transcripts') }}"><span>Transcript requests</span><b>{{ stats.pending_transcripts }}</b><small>Awaiting processing</small></a>{% endif %}
+    <a href="{{ url_for('college_academics.registry_results') }}"><span>Deferred & resit requests</span><b>{{ stats.pending_deferred + stats.pending_resits }}</b><small>{{ stats.pending_deferred }} deferred · {{ stats.pending_resits }} resit</small></a>
+  </div></section>
+  <section class="em-work"><div class="em-section-title"><div><span>ADMINISTRATIVE WORKSPACES</span><h2>College operations</h2></div></div><div class="em-workspaces">
+    <a href="{{ url_for('portal.students') }}"><i>01</i><div><b>Student records</b><small>Student master records, identity and academic history.</small></div><strong>↗</strong></a>
+    <a href="{{ url_for('review.applications') }}"><i>02</i><div><b>Admissions & enrolment</b><small>Review applications and manage applicant progression.</small></div><strong>↗</strong></a>
+    <a href="{{ url_for('college_academics.registry_calendar') }}"><i>03</i><div><b>Academic calendar & registration</b><small>Academic years, semesters and course registration approvals.</small></div><strong>↗</strong></a>
+    <a href="{{ url_for('college_academics.registry_examinations') }}"><i>04</i><div><b>Examinations & results</b><small>Examination scheduling, deferred exams and resit decisions.</small></div><strong>↗</strong></a>
+    {% if g.staff.role == 'registry' %}<a href="{{ url_for('portal.transcripts') }}"><i>05</i><div><b>Transcripts & certification</b><small>Process student transcript requests and academic documents.</small></div><strong>↗</strong></a>{% endif %}
+    {% if g.staff.role == 'registry' %}<a href="{{ url_for('learning.teaching') }}"><i>06</i><div><b>Lecturers & course delivery</b><small>Teaching assignments, courses and learning delivery.</small></div><strong>↗</strong></a>
+    <a href="{{ url_for('learning.timetable_admin') }}"><i>07</i><div><b>Teaching timetable</b><small>Coordinate the College teaching schedule.</small></div><strong>↗</strong></a>
+    <a href="{{ url_for('portal.support_queue') }}"><i>08</i><div><b>Student services</b><small>Student support requests and service follow-up.</small></div><strong>↗</strong></a>{% endif %}
+    <a href="{{ url_for('review.audit_log') }}"><i>09</i><div><b>Audit history</b><small>Review sensitive Registry actions and approvals.</small></div><strong>↗</strong></a>
+  </div></section>
+  <div class="em-recent-grid"><section class="em-recent"><div class="em-section-title"><div><span>STUDENT REGISTER</span><h2>Recently added</h2></div><a href="{{ url_for('portal.students') }}">View all →</a></div>{% for student in recent_students %}<div class="em-person"><i>{{ student.full_name[:1]|upper }}</i><div><b>{{ student.full_name }}</b><small>{{ student.index_number }} · {{ student.intake_year }}</small></div></div>{% else %}<p class="em-empty">No student records available.</p>{% endfor %}</section>
+  <section class="em-recent"><div class="em-section-title"><div><span>COURSE REGISTRATION</span><h2>Awaiting review</h2></div><a href="{{ url_for('college_academics.registry_registrations') }}">Open queue →</a></div>{% for item in recent_registrations %}<div class="em-person"><i class="gold">CR</i><div><b>{{ item.student.full_name }}</b><small>{{ item.student.index_number }} · {{ item.module.code }}</small></div><em>Pending</em></div>{% else %}<p class="em-empty">No pending course registration requests.</p>{% endfor %}</section></div>
+  <footer class="em-command-foot">College Academic Registry <span>·</span> Staff actions are subject to role permissions and institutional audit controls.</footer>
+</div>
+{% endblock %}

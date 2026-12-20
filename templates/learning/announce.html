@@ -1,0 +1,24 @@
+{% extends "staff/base.html" %}
+{% block title %}Announcements | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>College announcement</h1>
+    <p class="text-muted m-0">Published to every student portal.</p>
+  </div>
+</div>
+<div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]" style="max-width:640px">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field mb-[18px]">
+      <label for="title">Title</label>
+      <input type="text" name="title" id="title" maxlength="150" required>
+    </div>
+    <div class="field mb-[18px]">
+      <label for="body">Message</label>
+      <input type="text" name="body" id="body">
+    </div>
+    <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit">Publish to all students</button>
+  </form>
+</div>
+{% endblock %}

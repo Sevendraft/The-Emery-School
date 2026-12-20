@@ -1,0 +1,75 @@
+{% extends "staff/base.html" %}
+{% block title %}Students | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <p class="kicker">STUDENT RECORDS</p>
+    <h1>Students</h1>
+    <p class="text-muted m-0">{{ total }} registered student{{ "s" if total != 1 }} — browse by programme, intake or status.</p>
+  </div>
+  <a class="underline font-semibold self-center" href="{{ url_for('portal.students', all=1) }}">View full list →</a>
+</div>
+
+<div class="mb-8">
+  <h2 class="text-lg mb-1">By department &amp; programme</h2>
+  <p class="text-sm text-muted mb-4">Departments group the programmes (courses) on offer.</p>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <a href="{{ url_for('portal.students', all=1) }}" class="block bg-white border border-line rounded-xl p-5 hover:border-pine-600 transition">
+      <div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">All students</div>
+      <div class="text-3xl font-bold text-pine-800 mt-1">{{ total }}</div>
+    </a>
+    {% for group in dept_groups %}
+    <div class="bg-white border border-line rounded-xl p-5">
+      <div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">{{ group.dept.name }}</div>
+      <div class="mt-2 space-y-2">
+        {% for p in group.programmes %}
+        <a href="{{ url_for('portal.students', programme=p.id) }}" class="flex items-center justify-between gap-2 hover:text-pine-700">
+          <span><b>{{ p.code }}</b> — {{ p.name }}</span>
+          <span class="text-sm text-muted whitespace-nowrap">{{ programme_counts.get(p.id, 0) }}</span>
+        </a>
+        {% else %}<p class="text-sm text-muted">No programmes yet.</p>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+    {% if ungrouped %}
+    <div class="bg-white border border-line rounded-xl p-5">
+      <div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Other</div>
+      <div class="mt-2 space-y-2">
+        {% for p in ungrouped %}
+        <a href="{{ url_for('portal.students', programme=p.id) }}" class="flex items-center justify-between gap-2 hover:text-pine-700">
+          <span><b>{{ p.code }}</b> — {{ p.name }}</span>
+          <span class="text-sm text-muted whitespace-nowrap">{{ programme_counts.get(p.id, 0) }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid md:grid-cols-2 gap-6">
+  <section>
+    <h2 class="text-lg mb-1">By intake year</h2>
+    <div class="bg-white border border-line rounded-xl divide-y divide-line">
+      {% for year, count in intakes %}
+      <a href="{{ url_for('portal.students', intake=year) }}" class="flex items-center justify-between px-5 py-3.5 hover:bg-pine-50">
+        <span class="font-semibold">Intake {{ year }}</span>
+        <span class="text-sm text-muted">{{ count }} student{{ "s" if count != 1 }}</span>
+      </a>
+      {% else %}<p class="px-5 py-4 text-muted">No students yet.</p>{% endfor %}
+    </div>
+  </section>
+  <section>
+    <h2 class="text-lg mb-1">By status</h2>
+    <div class="bg-white border border-line rounded-xl divide-y divide-line">
+      {% for v in ['active','deferred','withdrawn','graduated'] %}
+      {% set count = status_counts.get(v, 0) %}
+      <a href="{{ url_for('portal.students', status=v) }}" class="flex items-center justify-between px-5 py-3.5 hover:bg-pine-50">
+        <span class="font-semibold">{{ v|capitalize }}</span>
+        <span class="text-sm text-muted">{{ count }} student{{ "s" if count != 1 }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

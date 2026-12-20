@@ -1,0 +1,146 @@
+{% extends "staff/base.html" %}
+{% block title %}Student fees | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>Student fees</h1>
+    <p class="text-muted m-0">Fee ledger by student. Students pay at the bank and submit receipts to the Finance Office for recording.</p>
+  </div>
+  <div class="flex gap-4 self-center">
+    <a class="underline font-semibold" href="{{ url_for('finance.fee_structure') }}">Fee structure</a>
+    <a class="underline font-semibold" href="{{ url_for('finance.bill_semester') }}">Bill semester</a>
+    <a class="underline font-semibold" href="{{ url_for('finance.reports') }}">Reports</a>
+  </div>
+</div>
+
+<div class="bg-white border border-line rounded-xl p-5 mb-6" style="max-width:560px">
+  <form method="get" id="fee-search-form" autocomplete="off">
+    <label for="fee-q" class="block text-[13px] font-semibold text-muted mb-1.5">Find a student</label>
+    <div class="relative">
+      <input type="search" name="q" id="fee-q" value="{{ q }}" placeholder="Start typing index number or name…" class="block border border-line rounded-lg p-2.5 w-full text-[15px] focus:outline-none focus:border-pine-600 focus:ring-2 focus:ring-pine-100">
+      <div id="fee-results" class="hidden absolute left-0 right-0 top-full mt-1 bg-white border border-line rounded-lg shadow-lg z-20 overflow-hidden"></div>
+    </div>
+    <noscript><button class="mt-2 px-4 py-2 bg-pine-700 text-white text-sm font-bold rounded-lg" type="submit">Search</button></noscript>
+  </form>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Total billed</div><div class="text-2xl font-bold text-pine-800 mt-1">GHS {{ '%.2f'|format(totals.charged) }}</div></div>
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Total collected</div><div class="text-2xl font-bold text-pine-800 mt-1">GHS {{ '%.2f'|format(totals.paid) }}</div></div>
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Outstanding</div><div class="text-2xl font-bold text-[#8a5a10] mt-1">GHS {{ '%.2f'|format(totals.owing) }}</div></div>
+  <div class="bg-white border border-line rounded-xl p-5"><div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Students owing</div><div class="text-2xl font-bold text-[#8a5a10] mt-1">{{ totals.owing_students }}</div></div>
+</div>
+
+{% if not only_owing and owing_rows %}
+<section class="bg-white border border-line rounded-xl overflow-hidden shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] mb-6">
+  <div class="px-5 py-4 border-b border-line flex items-center justify-between flex-wrap gap-2">
+    <h2 class="m-0 text-[1.05rem]">Students with outstanding balances</h2>
+    <a class="underline text-sm font-semibold" href="{{ url_for('finance.students') }}?owing=1">View defaulters only</a>
+  </div>
+  <div class="overflow-x-auto">
+  <table class="w-full border-collapse text-[15px] data">
+    <thead><tr>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Index number</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Name</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Owing on</th>
+      <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Balance (GHS)</th>
+    </tr></thead>
+    <tbody>
+    {% for r in owing_rows %}
+    <tr class="hover:bg-pine-50">
+      <td class="px-4 py-[13px] border-b border-line align-top"><a href="{{ url_for('finance.student', student_id=r.student.id) }}"><strong>{{ r.student.index_number }}</strong></a></td>
+      <td class="px-4 py-[13px] border-b border-line align-top">{{ r.student.full_name }}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top text-[13.5px] text-muted">{% for t, a in r.owing_terms %}{{ t.year.name }} Sem {{ t.semester }} (GHS {{ '%.2f'|format(a.balance) }}){% if not loop.last %} · {% endif %}{% endfor %}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums font-bold text-[#8a5a10]">{{ '%.2f'|format(r.owing) }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+<div class="bg-white border border-line rounded-xl overflow-x-auto shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+  <div class="px-5 py-4 border-b border-line flex items-center justify-between flex-wrap gap-2">
+    <h2 class="m-0 text-[1.05rem]">{{ 'Students owing' if only_owing else 'All students' }} <span class="text-sm font-normal text-muted">({{ total }} shown)</span></h2>
+    {% if only_owing %}<a class="underline text-sm font-semibold" href="{{ url_for('finance.students') }}">Show all students</a>{% endif %}
+  </div>
+  <table class="w-full border-collapse text-[15px] data">
+    <thead><tr>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Index number</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Name</th>
+      <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Billed (GHS)</th>
+      <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Paid (GHS)</th>
+      <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Balance (GHS)</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Status</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr class="hover:bg-pine-50">
+      <td class="px-4 py-[13px] border-b border-line align-top"><a href="{{ url_for('finance.student', student_id=r.student.id) }}"><strong>{{ r.student.index_number }}</strong></a></td>
+      <td class="px-4 py-[13px] border-b border-line align-top">{{ r.student.full_name }}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums">{{ '%.2f'|format(r.charged) }}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums">{{ '%.2f'|format(r.paid) }}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums font-bold {% if r.owing > 0 %}text-[#8a5a10]{% endif %}">{{ '%.2f'|format(r.owing) }}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top">
+        {% if r.owing > 0 %}<span class="inline-flex items-center text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#fdf3e0] text-[#8a5a10] border border-[#ecd9ac] rounded-full whitespace-nowrap">Owing</span>
+        {% elif r.cleared %}<span class="inline-flex items-center text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#e7f5ec] text-[#146c3f] border border-[#bfe3cc] rounded-full whitespace-nowrap">Cleared</span>
+        {% else %}<span class="inline-flex items-center text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-pine-50 text-muted border border-line rounded-full whitespace-nowrap">No charges</span>{% endif %}
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="px-4 py-[13px] border-b border-line align-top"><div class="text-center py-11 px-5 text-muted border-[1.5px] border-dashed border-line rounded-xl bg-white">{{ 'No students with outstanding balances.' if only_owing else 'No students.' }}</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if pages > 1 %}
+  <div class="px-5 py-3 border-t border-line flex items-center justify-between text-sm">
+    <span class="text-muted">Page {{ page }} of {{ pages }}</span>
+    <div class="flex gap-2">
+      {% if page > 1 %}<a class="px-3 py-1 border border-line rounded-lg hover:bg-pine-50" href="{{ url_for('finance.students', q=q or None, owing=1 if only_owing else None, page=page-1) }}">← Prev</a>{% endif %}
+      {% if page < pages %}<a class="px-3 py-1 border border-line rounded-lg hover:bg-pine-50" href="{{ url_for('finance.students', q=q or None, owing=1 if only_owing else None, page=page+1) }}">Next →</a>{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+<script>
+(()=>{
+const input=document.getElementById('fee-q'),box=document.getElementById('fee-results'),form=document.getElementById('fee-search-form');
+let timer=null,active=-1,items=[];
+function hide(){box.classList.add('hidden');box.innerHTML='';active=-1;items=[];}
+function render(){
+  box.innerHTML='';
+  if(!items.length){box.innerHTML='<div class="px-4 py-3 text-sm text-muted">No matching students.</div>';box.classList.remove('hidden');return;}
+  items.forEach((s,i)=>{
+    const a=document.createElement('a');
+    a.href='/staff/fees/'+s.id;a.className='flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-pine-50 border-b border-line last:border-0';
+    const left=document.createElement('span');
+    const strong=document.createElement('strong');strong.textContent=s.index_number;
+    left.appendChild(strong);left.appendChild(document.createTextNode(' · '+s.full_name));
+    const badge=document.createElement('span');
+    badge.className='text-[11px] font-extrabold uppercase '+(s.owing>0?'text-[#8a5a10]':(s.billed?'text-[#146c3f]':'text-muted'));
+    badge.textContent=s.owing>0?'Owes GHS '+s.owing.toFixed(2):(s.billed?'Cleared':'No charges');
+    a.appendChild(left);a.appendChild(badge);
+    box.appendChild(a);
+  });
+  box.classList.remove('hidden');
+}
+input.addEventListener('input',()=>{
+  clearTimeout(timer);const q=input.value.trim();
+  if(q.length<1){hide();return;}
+  timer=setTimeout(async()=>{
+    try{const r=await fetch('{{ url_for("finance.search_students") }}?q='+encodeURIComponent(q));items=await r.json();render();}catch(e){hide();}
+  },200);
+});
+input.addEventListener('keydown',e=>{
+  const links=box.querySelectorAll('a');if(!links.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=e.key==='ArrowDown'?(active+1)%links.length:(active-1+links.length)%links.length;links.forEach((l,i)=>l.classList.toggle('bg-pine-50',i===active));links[active].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&active>=0&&links[active]){e.preventDefault();links[active].click();}
+  if(e.key==='Escape')hide();
+});
+document.addEventListener('click',e=>{if(!form.contains(e.target))hide();});
+input.addEventListener('focus',()=>{if(input.value.trim())input.dispatchEvent(new Event('input'));else hide();});
+})();
+</script>
+{% endblock %}

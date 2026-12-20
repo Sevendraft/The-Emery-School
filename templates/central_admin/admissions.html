@@ -1,0 +1,54 @@
+{% extends 'staff/base.html' %}{% block title %}Admissions Intakes | The Emery College{% endblock %}{% block content %}
+<section class="p-6 md:p-10 max-w-5xl">
+<p class="kicker">CENTRAL ADMINISTRATION</p>
+<h1>Admissions intakes</h1>
+<p class="text-muted">Control when applications are accepted, intake by intake. Choose a specific intake (e.g. February 2027) or "All intakes" for the whole year. Leave "All programmes" selected to open every programme, or pick one programme to open admissions for that course only. Once at least one window exists, applications outside an open window are refused.</p>
+
+<div class="grid lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.5fr)] gap-6 items-start">
+<section class="bg-white border border-gray-200 p-6">
+<h2 class="mt-0">New admissions window</h2>
+<form method="post" class="space-y-4">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="block"><span class="block font-semibold mb-1">Intake</span>
+<select class="w-full border border-gray-300 p-3" name="intake">
+<option value="">All intakes (whole year)</option>
+{% for value, label in intake_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+</select></label>
+<label class="block"><span class="block font-semibold mb-1">Intake year</span>
+<input class="w-full border border-gray-300 p-3" type="number" name="intake_year" min="2000" max="2100" required placeholder="e.g. 2027"></label>
+<label class="block"><span class="block font-semibold mb-1">Programme</span>
+<select class="w-full border border-gray-300 p-3" name="programme_id">
+<option value="">All programmes</option>
+{% for p in programmes %}<option value="{{ p.id }}">{{ p.code }} — {{ p.name }}</option>{% endfor %}
+</select></label>
+<label class="block"><span class="block font-semibold mb-1">Opens</span>
+<input class="w-full border border-gray-300 p-3" type="datetime-local" name="opens_at" required></label>
+<label class="block"><span class="block font-semibold mb-1">Closes</span>
+<input class="w-full border border-gray-300 p-3" type="datetime-local" name="closes_at" required></label>
+<label class="block"><span class="block font-semibold mb-1">Note (optional)</span>
+<input class="w-full border border-gray-300 p-3" name="note" maxlength="300" placeholder="e.g. February intake"></label>
+<button class="px-5 py-3" style="background:#0b241d;color:#fff" type="submit">Create window</button>
+</form>
+</section>
+
+<section class="bg-white border border-gray-200 overflow-hidden">
+<h2 class="p-5 m-0 border-b">Windows</h2>
+{% if open_now %}<p class="px-5 pt-4 text-sm font-semibold text-green-800 m-0">Open now: {% for w in open_now %}{{ w.intake_label }}{% if w.programme %} ({{ w.programme.code }}){% endif %}{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+<table class="w-full text-sm">
+<thead><tr class="text-left border-b"><th class="p-3">Intake</th><th class="p-3">Scope</th><th class="p-3">Opens</th><th class="p-3">Closes</th><th class="p-3">Status</th><th class="p-3"></th></tr></thead>
+<tbody>
+{% for w in windows %}
+<tr class="border-b">
+<td class="p-3 font-semibold">{{ w.intake_label }}</td>
+<td class="p-3">{{ w.programme.code ~ ' — ' ~ w.programme.name if w.programme else 'All programmes' }}</td>
+<td class="p-3">{{ w.opens_at.strftime('%d %b %Y %H:%M') }}</td>
+<td class="p-3">{{ w.closes_at.strftime('%d %b %Y %H:%M') }}</td>
+<td class="p-3">{% if w.opens_at <= now <= w.closes_at %}<span class="font-bold text-green-800">Open</span>{% elif now < w.opens_at %}<span class="text-muted">Scheduled</span>{% else %}<span class="text-muted">Closed</span>{% endif %}</td>
+<td class="p-3"><form method="post" action="{{ url_for('central_admin.delete_admission_window', window_id=w.id) }}" onsubmit="return confirm('Remove this admissions window?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-red-700 underline bg-transparent border-0 cursor-pointer" type="submit">Remove</button></form></td>
+</tr>
+{% else %}<tr><td colspan="6" class="p-6 text-center text-muted">No windows yet — admissions are currently open on the default intake.</td></tr>{% endfor %}
+</tbody></table>
+</section>
+</div>
+</section>
+{% endblock %}

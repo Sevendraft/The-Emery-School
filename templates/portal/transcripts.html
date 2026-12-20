@@ -1,0 +1,38 @@
+{% extends "staff/base.html" %}
+{% block title %}Transcript requests | The Emery College{% endblock %}
+{% block content %}
+
+<h1 class="mb-1">Transcript requests</h1>
+<p class="text-muted m-0 mb-6">Students request official transcripts here; mark each as issued once printed and signed.</p>
+
+<div class="bg-white border border-line overflow-x-auto">
+  <table class="w-full border-collapse text-[14.5px]">
+    <thead>
+      <tr class="border-b-2 border-pine-800 text-left">
+        <th class="py-3 px-4 text-[11.5px] tracking-[0.08em] uppercase text-muted bg-pine-50">Student</th>
+        <th class="py-3 px-4 text-[11.5px] tracking-[0.08em] uppercase text-muted bg-pine-50">Requested</th>
+        <th class="py-3 px-4 text-[11.5px] tracking-[0.08em] uppercase text-muted bg-pine-50">Note</th>
+        <th class="py-3 px-4 text-[11.5px] tracking-[0.08em] uppercase text-muted bg-pine-50">Status</th>
+        <th class="py-3 px-4"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for req, st in rows %}
+      <tr class="border-b border-line last:border-b-0">
+        <td class="px-4 py-3"><strong>{{ st.full_name }}</strong><br><span class="text-muted text-[13px]">{{ st.index_number }}</span></td>
+        <td class="px-4 py-3 text-muted whitespace-nowrap">{{ req.created_at.strftime("%d %b %Y") }}</td>
+        <td class="px-4 py-3 text-muted">{{ req.note or "—" }}</td>
+        <td class="px-4 py-3">{% if req.status == "issued" %}<span class="text-[12px] font-bold uppercase tracking-[0.06em] text-[#146c3f]">Issued {{ req.issued_at.strftime("%d %b") }}{% if req.reference %}<br>{{ req.reference }}{% endif %}</span>{% elif req.status == "verified" %}<span class="text-[12px] font-bold uppercase tracking-[0.06em]">Verified · Awaiting issue</span>{% else %}<span class="text-[12px] font-bold uppercase tracking-[0.06em] text-[#8a5a10]">Pending verification</span>{% endif %}</td>
+        <td class="px-4 py-3 text-right">
+          <a class="text-pine-700 font-semibold text-[13.5px] underline mr-3" href="{{ url_for('portal.print_transcript', req_id=req.id) }}" target="_blank">Preview / print</a>
+          {% if req.status == "pending" %}<form method="post" action="{{ url_for('portal.verify_transcript', req_id=req.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-pine-700 font-semibold text-[13.5px] bg-transparent border-0 cursor-pointer p-0 hover:underline" type="submit">Verify request</button></form>{% elif req.status == "verified" %}<form method="post" action="{{ url_for('portal.issue_transcript', req_id=req.id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="text-pine-700 font-semibold text-[13.5px] bg-transparent border-0 cursor-pointer p-0 hover:underline" type="submit">Approve & issue</button></form>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="px-4 py-6 text-muted text-center">No requests yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_pagination.html" %}
+{% endblock %}

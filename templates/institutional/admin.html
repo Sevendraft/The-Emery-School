@@ -1,0 +1,10 @@
+{% extends "staff/base.html" %}
+{% block title %}Institutional CMS | The Emery College{% endblock %}
+{% block content %}
+<div class="mb-7"><p class="kicker">Institutional administration</p><h1>Website management</h1><p class="text-muted">Manage approved public content and review community submissions.</p></div>
+<div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+{% for key,label in categories.items() %}<a class="bg-white border border-line p-5 hover:border-gold-500" href="{{ url_for('institutional.content_list',category=key) }}"><div class="text-3xl font-serif text-pine-800">{{ counts[key] }}</div><div class="font-semibold mt-2">{{ label }}</div></a>{% endfor %}
+</div>
+<div class="bg-white border border-line p-6 flex flex-wrap items-center justify-between gap-4"><div><h2 class="text-xl mb-1">Community engagement</h2><p class="text-muted m-0">Newsletter subscribers, alumni registrations, career applications and event registrations.</p></div><a class="institution-button institution-button--gold" href="{{ url_for('institutional.engagement') }}">Review submissions →</a></div>
+<div class="mt-5 flex flex-wrap gap-3"><a class="institution-button institution-button--gold" href="{{ url_for('institutional.content_edit') }}">Create content</a><a class="institution-button institution-button--outline" href="{{ url_for('institutional.content_list') }}">Manage all content</a></div>
+{% endblock %}

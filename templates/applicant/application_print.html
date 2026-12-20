@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Application acknowledgement — {{ a.reference }} | {{ institution }}</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c2b23; max-width: 760px; margin: 0 auto; padding: 48px 32px; line-height: 1.6; }
+  .letterhead { text-align: center; border-bottom: 3px double #1c2b23; padding-bottom: 20px; margin-bottom: 30px; }
+  .letterhead h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: 0.04em; }
+  .letterhead p { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; color: #5a6b60; }
+  .doc-title { text-align: center; font-size: 17px; letter-spacing: 0.14em; text-transform: uppercase; margin: 24px 0 8px; }
+  .doc-sub { text-align: center; font-size: 13px; color: #5a6b60; margin-bottom: 26px; }
+  .meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 26px; }
+  table.details { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 18px 0 26px; }
+  table.details td { padding: 7px 12px 7px 0; vertical-align: top; border-bottom: 1px solid #e4eae5; }
+  table.details td:first-child { color: #5a6b60; white-space: nowrap; width: 190px; }
+  table.results { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 22px; }
+  table.results th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #5a6b60; padding: 6px 10px 6px 0; border-bottom: 2px solid #1c2b23; }
+  table.results td { padding: 6px 10px 6px 0; border-bottom: 1px solid #e4eae5; }
+  .status { display: inline-block; border: 1px solid #b9c4bc; border-radius: 20px; padding: 3px 14px; font-size: 13px; text-transform: capitalize; }
+  .note { font-size: 13px; color: #5a6b60; border-top: 1px solid #dfe4df; padding-top: 16px; margin-top: 30px; }
+  .print-bar { position: fixed; top: 0; left: 0; right: 0; background: #1c2b23; color: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .print-bar a, .print-bar button { color: #fff; background: #c9a227; border: 0; padding: 7px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 14px; }
+  .print-bar .back { background: transparent; border: 1px solid #fff; }
+  @media print { .print-bar { display: none; } body { padding: 0; } .letterhead { border-bottom-color: #000; } }
+</style>
+</head>
+<body>
+<div class="print-bar">
+  <span>Proof of application — {{ a.reference }}</span>
+  <span>
+    <a class="back" href="{{ url_for('applicant.dashboard') }}">← Back to portal</a>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </span>
+</div>
+
+<div class="letterhead">
+  <h1>{{ institution }}</h1>
+  <p>Office of Admissions &amp; Registry</p>
+</div>
+
+<div class="doc-title">Application Acknowledgement</div>
+<div class="doc-sub">This document confirms that the application below was received by {{ institution }}.</div>
+
+<div class="meta">
+  <span>{{ a.created_at.strftime('%d %B %Y') }}</span>
+  <span>Ref: <strong>{{ a.reference }}</strong></span>
+</div>
+
+<table class="details">
+  <tr><td>Applicant name</td><td><strong>{{ a.full_name }}</strong></td></tr>
+  <tr><td>Email</td><td>{{ a.email }}</td></tr>
+  <tr><td>Phone</td><td>{{ a.phone }}</td></tr>
+  <tr><td>Date of birth</td><td>{{ a.date_of_birth.strftime('%d %B %Y') }}</td></tr>
+  <tr><td>Programme applied for</td><td><strong>{{ programme.name if programme else a.programme_code }}</strong>{% if programme %} ({{ programme.code }}){% endif %}</td></tr>
+  <tr><td>Intake</td><td>{{ a.intake_label }}</td></tr>
+  <tr><td>Qualification</td><td>{{ {'gscse':'GCSE or equivalent','wassce':'WASSCE','sssce':'SSSCE'}.get(a.qualification, a.qualification|replace('_',' ')|title) }}</td></tr>
+  <tr><td>Date submitted</td><td>{{ a.created_at.strftime('%d %B %Y at %H:%M') }}</td></tr>
+  <tr><td>Current status</td><td><span class="status">{{ a.status|replace('_',' ') }}</span></td></tr>
+</table>
+
+{% if a.results %}
+<div class="doc-title" style="font-size:14px;margin-top:26px">Qualifications declared</div>
+<table class="results">
+  <tr><th>Subject</th><th>Grade</th></tr>
+  {% if a.results.english %}<tr><td>English Language</td><td>{{ a.results.english }}</td></tr>{% endif %}
+  {% if a.results.maths %}<tr><td>Core Mathematics</td><td>{{ a.results.maths }}</td></tr>{% endif %}
+  {% if a.results.integrated_science %}<tr><td>Integrated Science</td><td>{{ a.results.integrated_science }}</td></tr>{% endif %}
+  {% if a.results.social_studies %}<tr><td>Social Studies</td><td>{{ a.results.social_studies }}</td></tr>{% endif %}
+  {% for e in a.results.electives or [] %}<tr><td>{{ e.subject }}</td><td>{{ e.grade }}</td></tr>{% endfor %}
+  {% for o in a.results.others or [] %}<tr><td>Other subject {{ loop.index }}</td><td>{{ o }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+{% if a.documents %}
+<div class="doc-title" style="font-size:14px;margin-top:26px">Documents received</div>
+<table class="details">
+  {% for d in a.documents %}
+  <tr><td>{{ doc_labels.get(d.kind, d.kind|replace('_',' ')|title) }}</td><td>Received</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+
+<p class="note">This acknowledgement was generated by the {{ institution }} applicant portal and confirms receipt of the application only — it is not an offer of admission. Your application will be reviewed by the Admissions Committee and Registry; any decision will be communicated through this portal. Keep your reference number <strong>{{ a.reference }}</strong> for all future correspondence.</p>
+
+</body>
+</html>

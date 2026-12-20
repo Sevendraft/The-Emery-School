@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Professional Certificate in {{ p[1] }} | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / <a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}#programmes">Programmes</a> / {{ p[1] }}</div>
+    <span class="inline-block text-[11.5px] font-extrabold tracking-[0.12em] text-gold-600 bg-gold-100 border border-gold-400/40 rounded-full px-[12px] py-[4px] mb-3">{{ p[0] }}</span>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Professional Certificate in {{ p[1] }}</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">A one-year, campus-based certificate for careers in {{ p[1]|lower }}.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+
+<div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-[26px] items-start">
+  <div>
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-5"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">Entry requirements</h2></div>
+      <p>{{ requirement }} Equivalent qualifications may be considered by the Registry.</p>
+      <p class="text-[13.5px] text-muted">Mature applicants (aged 21+) without standard qualifications may be admitted
+      through an assessment route.</p>
+    </div>
+
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-5"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">Careers this programme prepares you for</h2></div>
+      <ul class="checklist list-none m-0 p-0 grid gap-2.5">
+        {% for r in p[2] %}<li class="flex gap-3 items-start px-4 py-3 border border-line rounded-2xl bg-white text-[15px]">{{ r }}</li>{% endfor %}
+      </ul>
+    </div>
+
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-5"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">Programme structure</h2></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8">
+        <dl class="m-0">
+          <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-1 pb-1">Duration</dt><dd class="m-0 pb-3 border-b border-line text-[15px]">Two semesters over one academic year</dd>
+          <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-3 pb-1">Assessment</dt><dd class="m-0 pb-3 border-b border-line text-[15px]">Continuous assessment, assignments and final examinations</dd>
+        </dl>
+        <dl class="m-0">
+          <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-1 pb-1">Delivery</dt><dd class="m-0 pb-3 border-b border-line text-[15px]">Lectures, labs and supervised project work on campus</dd>
+          <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-3 pb-1">Award</dt><dd class="m-0 pb-3 border-b border-line text-[15px]">Professional certificate on satisfactory completion</dd>
+          <dt class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold pt-3 pb-1">Progression</dt><dd class="m-0 text-[15px]">Careers guidance and internship support for graduates</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-2"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">Programme curriculum</h2></div>
+      <p class="text-[15px] text-muted m-0">The detailed course list for each programme is shared with students after enrolment.</p>
+    </div>
+  </div>
+
+  <aside class="grid gap-[22px]">
+    <div class="bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <h3>Programme facts</h3>
+      <dl class="m-0">
+        <div class="flex justify-between py-2.5 border-b border-line"><dt class="text-muted text-[15px]">Duration</dt><dd class="m-0 font-bold">1 year</dd></div>
+        <div class="flex justify-between py-2.5 border-b border-line"><dt class="text-muted text-[15px]">Semesters</dt><dd class="m-0 font-bold">2</dd></div>
+        <div class="flex justify-between py-2.5"><dt class="text-muted text-[15px]">Mode</dt><dd class="m-0 font-bold">Full-time, on campus</dd></div>
+      </dl>
+    </div>
+
+    <div class="bg-pine-900 border border-pine-900 rounded-2xl p-6 text-pine-200">
+      <h3 class="text-white mt-0">Ready to apply?</h3>
+      {% if p[3] == 1 %}
+      <p class="text-pine-300 text-[15px]">Applications are open for the February and September intakes. The online form takes a few minutes.</p>
+      <a class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-gold-500 text-pine-950 font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-gold-400 w-full" href="{{ url_for('apply') }}">Apply for {{ p[0] }}</a>
+      {% else %}
+      <p class="text-pine-300 text-[15px]">This programme is planned for Year {{ p[3] }} and is not yet open for application.</p>
+      <span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-white/10 text-gold-400 border border-gold-500/40 rounded-full whitespace-nowrap">Opening Year {{ p[3] }}</span>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+
+{% endblock %}

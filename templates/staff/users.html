@@ -1,0 +1,20 @@
+{% extends "staff/base.html" %}
+{% block title %}Staff accounts | The Emery College{% endblock %}
+{% block content %}
+<h1>Staff accounts</h1><p class="text-muted mb-6">Create accounts and manage staff roles and access. Only Registry staff can access this page.</p>
+<div class="bg-white border border-line p-6 mb-6"><h2 class="mt-0">Create staff account</h2>
+<form method="post" class="grid grid-cols-1 md:grid-cols-3 gap-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label>Email address</label><input type="email" name="email" required maxlength="254"></div>
+<div class="field"><label>Temporary password</label><input type="password" name="password" required minlength="12" autocomplete="new-password"></div>
+<div class="field"><label>Role</label><select name="role"><option value="registry">College Registry</option><option value="school_registry">School Registry</option><option value="committee">Admissions Committee</option><option value="lecturer">College Lecturer</option><option value="school_teacher">School Teacher</option><option value="finance">Finance</option></select></div>
+<div><button class="px-5 py-2.5 bg-pine-700 text-white font-bold" type="submit">Create account</button></div></form></div>
+<div class="bg-white border border-line overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-pine-50 text-left"><th class="p-3">Staff member</th><th class="p-3">Current role</th><th class="p-3">Status</th><th class="p-3">Update access</th></tr></thead><tbody>
+{% for member in staff_members %}<tr class="border-t border-line align-top"><td class="p-3">{{ member.display_name }}{% if member.display_name != member.email %}<br><span class="text-xs text-muted">{{ member.email }}</span>{% endif %}{% if member.id == g.staff.id %}<span class="text-xs text-muted"> · You</span>{% endif %}</td><td class="p-3">{{ member.role|title }}</td><td class="p-3">{{ 'Active' if member.active else 'Inactive' }}</td>
+<td class="p-3"><form method="post" action="{{ url_for('review.update_staff_user',staff_id=member.id) }}" class="flex flex-wrap gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select name="role"><option value="registry" {{ 'selected' if member.role=='registry' }}>College Registry</option><option value="school_registry" {{ 'selected' if member.role=='school_registry' }}>School Registry</option><option value="committee" {{ 'selected' if member.role=='committee' }}>Committee</option><option value="lecturer" {{ 'selected' if member.role=='lecturer' }}>College Lecturer</option><option value="school_teacher" {{ 'selected' if member.role=='school_teacher' }}>School Teacher</option><option value="finance" {{ 'selected' if member.role=='finance' }}>Finance</option></select>
+<select name="active"><option value="1" {{ 'selected' if member.active }}>Active</option><option value="0" {{ 'selected' if not member.active }}>Inactive</option></select>
+<input type="password" name="new_password" minlength="12" placeholder="New password (optional)" autocomplete="new-password">
+<button class="px-3 py-2 bg-pine-700 text-white font-semibold" type="submit" {{ 'disabled' if member.id==g.staff.id }}>Save</button></form></td></tr>
+{% endfor %}</tbody></table></div>
+{% include "_pagination.html" %}
+{% endblock %}

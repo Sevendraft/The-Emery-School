@@ -1,0 +1,170 @@
+{% extends "staff/base.html" %}
+{% block title %}{{ m.code }} {{ m.title }} | The Emery College{% endblock %}
+{% block content %}
+{% set tabs = [
+  ('overview', 'Overview'), ('materials', 'Materials'), ('assignments', 'Assignments'),
+  ('announcements', 'Announcements'), ('quizzes', 'Quizzes'), ('submissions', 'Submissions')
+] %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-4">
+  <div>
+    <a class="text-pine-700 text-[13.5px] font-semibold" href="{{ url_for('learning.teaching') }}">&larr; My courses</a>
+    <h1 class="mt-1 mb-1"><span class="font-serif font-bold text-pine-800 bg-pine-50 border border-pine-200 px-[9px] py-0.5 rounded-md text-[14px]">{{ m.code }}</span> {{ m.title }}</h1>
+    <p class="text-muted m-0">{{ m.credits }} credits &middot; Semester {{ m.semester }} &middot; {{ "with practical" if m.has_practical else "theory" }}</p>
+  </div>
+  <a class="inline-flex items-center justify-center px-4 py-2 rounded-full border-2 border-pine-700 text-pine-800 font-bold text-[13px]" href="{{ url_for('portal.attendance_sheet', module_id=m.id) }}">Print class sign-in sheet</a>
+</div>
+
+<nav class="flex gap-1 flex-wrap border-b border-line mb-6">
+  {% for key, label in tabs %}
+  <a href="{{ url_for('learning.staff_module', module_id=m.id, view=key) }}"
+     class="px-4 py-2.5 text-[14px] font-semibold border-b-[3px] -mb-px {{ 'border-gold-500 text-pine-800' if view == key else 'border-transparent text-muted hover:text-pine-800' }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+
+{% if view == 'overview' %}
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white border border-line p-5"><div class="font-serif text-[1.7rem] font-bold text-pine-800">{{ enrolled_count }}</div><div class="text-[11.5px] font-bold tracking-[0.08em] uppercase text-muted mt-1">Students enrolled</div></div>
+  <div class="bg-white border border-line p-5"><div class="font-serif text-[1.7rem] font-bold text-pine-800">{{ posts|length }}</div><div class="text-[11.5px] font-bold tracking-[0.08em] uppercase text-muted mt-1">Posts published</div></div>
+  <div class="bg-white border border-line p-5"><div class="font-serif text-[1.7rem] font-bold text-pine-800">{{ quizzes|length }}</div><div class="text-[11.5px] font-bold tracking-[0.08em] uppercase text-muted mt-1">Quizzes</div></div>
+  <div class="bg-white border border-line p-5"><div class="font-serif text-[1.7rem] font-bold text-pine-800">{{ total }}</div><div class="text-[11.5px] font-bold tracking-[0.08em] uppercase text-muted mt-1">Submissions</div></div>
+</div>
+<div class="grid lg:grid-cols-2 gap-5">
+  <div class="panel bg-white border border-line rounded-xl p-6">
+    <h3 class="mt-0">Latest posts</h3>
+    {% for p in posts[:6] %}
+    <div class="flex items-center justify-between gap-3 py-2.5 border-b border-line last:border-0">
+      <div><span class="text-[11px] font-extrabold uppercase tracking-[0.06em] text-pine-600">{{ p.kind }}</span> <strong>{{ p.title }}</strong>
+      <span class="block text-[12.5px] text-muted">{{ p.created_at.strftime('%d %b %Y') }}</span></div>
+      <a class="text-pine-700 text-[13px] font-semibold" href="{{ url_for('learning.staff_module', module_id=m.id, view={'material':'materials','assignment':'assignments','announcement':'announcements'}[p.kind]) }}">Open &rarr;</a>
+    </div>
+    {% else %}<p class="text-muted">Nothing published yet.</p>{% endfor %}
+  </div>
+  <div class="panel bg-white border border-line rounded-xl p-6">
+    <h3 class="mt-0">Quick actions</h3>
+    <div class="grid gap-3">
+      <a class="border border-line rounded-lg px-4 py-3 font-semibold text-pine-800 hover:border-gold-500 hover:no-underline" href="{{ url_for('learning.staff_module', module_id=m.id, view='materials') }}">Upload course material</a>
+      <a class="border border-line rounded-lg px-4 py-3 font-semibold text-pine-800 hover:border-gold-500 hover:no-underline" href="{{ url_for('learning.staff_module', module_id=m.id, view='assignments') }}">Set an assignment</a>
+      <a class="border border-line rounded-lg px-4 py-3 font-semibold text-pine-800 hover:border-gold-500 hover:no-underline" href="{{ url_for('learning.staff_module', module_id=m.id, view='quizzes') }}">Create a quiz</a>
+      <a class="border border-line rounded-lg px-4 py-3 font-semibold text-pine-800 hover:border-gold-500 hover:no-underline" href="{{ url_for('learning.staff_module', module_id=m.id, view='submissions') }}">Review submissions</a>
+    </div>
+  </div>
+</div>
+
+{% elif view in ('materials', 'assignments', 'announcements') %}
+{% set kind = {'materials':'material','assignments':'assignment','announcements':'announcement'}[view] %}
+<div class="grid lg:grid-cols-[minmax(300px,0.9fr)_minmax(0,1.4fr)] gap-6 items-start">
+  <div class="panel bg-white border border-line rounded-xl p-6">
+    <h3 class="mt-0">{% if kind == 'material' %}Upload material{% elif kind == 'assignment' %}Set assignment{% else %}Post announcement{% endif %}</h3>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="kind" value="{{ kind }}">
+      <div class="field mb-[14px]"><label for="title">Title</label><input type="text" name="title" id="title" maxlength="150" required></div>
+      <div class="field mb-[14px]"><label for="body">Details or link</label><input type="text" name="body" id="body"></div>
+      {% if kind == 'assignment' %}<div class="field mb-[14px]"><label for="due_at">Due date and time (GMT)</label><input type="datetime-local" name="due_at" id="due_at"></div>{% endif %}
+      <div class="field mb-[18px]"><label for="file">File <span class="text-[13px] text-muted" style="font-weight:400">(optional — PDF, JPG, PNG, ZIP, DOCX or PPTX)</span></label><input type="file" name="file" id="file"></div>
+      <button class="institution-button institution-button--gold w-full" type="submit">Publish</button>
+    </form>
+  </div>
+  <div class="panel bg-white border border-line rounded-xl p-6">
+    <h3 class="mt-0">Published {{ view }}</h3>
+    {% for p in posts if p.kind == kind %}
+    <div class="flex items-center justify-between gap-3 py-3 border-b border-line last:border-0">
+      <div>
+        <strong>{{ p.title }}</strong>
+        {% if p.due_at %}<span class="block text-[12.5px] text-muted">Due {{ p.due_at.strftime('%d %b %Y %H:%M') }} GMT</span>{% endif %}
+        {% if p.body %}<span class="block text-[13px] text-muted">{{ p.body[:120] }}{% if p.body|length > 120 %}…{% endif %}</span>{% endif %}
+        {% if p.stored_name %}<a class="text-pine-700 text-[13px] font-semibold" href="{{ url_for('learning.staff_post_file', post_id=p.id) }}">Download file &rarr;</a>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('learning.delete_post', post_id=p.id) }}" onsubmit="return confirm('Delete this {{ p.kind }}? This cannot be undone.')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="text-red-700 font-semibold text-[13px] underline bg-transparent border-0 cursor-pointer p-0" type="submit">Delete</button>
+      </form>
+    </div>
+    {% else %}<p class="text-muted">Nothing published yet.</p>{% endfor %}
+  </div>
+</div>
+
+{% elif view == 'quizzes' %}
+<div class="grid lg:grid-cols-[minmax(300px,0.9fr)_minmax(0,1.4fr)] gap-6 items-start">
+  <div class="panel bg-white border border-line rounded-xl p-6">
+    <h3 class="mt-0">Create quiz</h3>
+    <form method="post" action="{{ url_for('learning.create_module_quiz', module_id=m.id) }}" id="quiz-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-[14px]"><label for="quiz_title">Title</label><input type="text" name="quiz_title" id="quiz_title" maxlength="150" required></div>
+      <div class="grid grid-cols-2 gap-3 mb-[14px]">
+        <div class="field"><label for="quiz_opens">Opens (GMT)</label><input type="datetime-local" name="quiz_opens" id="quiz_opens" required></div>
+        <div class="field"><label for="quiz_closes">Closes (GMT)</label><input type="datetime-local" name="quiz_closes" id="quiz_closes" required></div>
+      </div>
+      <div id="quiz-questions" class="grid gap-4 mb-4"></div>
+      <button type="button" id="add-question" class="text-pine-700 font-semibold text-[14px] bg-transparent border-0 cursor-pointer p-0 mb-4">+ Add question</button>
+      <div><button class="institution-button institution-button--gold w-full" type="submit">Publish quiz</button></div>
+    </form>
+  </div>
+  <div class="panel bg-white border border-line rounded-xl p-6">
+    <h3 class="mt-0">Quizzes</h3>
+    {% for q in quizzes %}
+    <div class="border border-line border-l-4 border-l-gold-500 px-5 py-4 mb-3.5">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <strong>{{ q.title }}</strong>
+        <span class="flex items-center gap-4">
+          <a class="text-pine-700 font-semibold text-[13.5px]" href="{{ url_for('learning.quiz_results', quiz_id=q.id) }}">{{ quiz_counts.get(q.id, 0) }} attempt{{ "s" if quiz_counts.get(q.id, 0) != 1 }} &rarr;</a>
+          <form method="post" action="{{ url_for('learning.delete_quiz', quiz_id=q.id) }}" onsubmit="return confirm('Delete this quiz? This cannot be undone.')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="text-red-700 font-semibold text-[13px] underline bg-transparent border-0 cursor-pointer p-0" type="submit">Delete</button>
+          </form>
+        </span>
+      </div>
+      <div class="text-[13px] text-muted mt-1">{{ q.questions|length }} questions &middot; {{ q.opens_at.strftime("%d %b %H:%M") }} – {{ q.closes_at.strftime("%d %b %H:%M") }} GMT</div>
+    </div>
+    {% else %}<p class="text-muted">No quizzes yet.</p>{% endfor %}
+  </div>
+</div>
+
+{% elif view == 'submissions' %}
+<div class="panel bg-white border border-line rounded-xl p-6">
+  <h3 class="mt-0">Submissions</h3>
+  {% for sub, student, post in submissions %}
+  <div class="py-3 border-b border-line">
+    <p class="m-0 mb-1.5"><strong>{{ post.title }}</strong> <span class="text-[12px] text-muted">({{ post.kind }})</span><br>
+    <a href="{{ url_for('learning.download_submission', submission_id=sub.id) }}">{{ student.index_number }} — {{ student.full_name }}</a>
+    <span class="text-[13.5px] text-muted">({{ sub.submitted_at.strftime("%d %b %H:%M") }})</span></p>
+    <form method="post" action="{{ url_for('learning.feedback', submission_id=sub.id) }}" class="flex gap-2 items-center">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="text" name="feedback" value="{{ sub.feedback or '' }}" placeholder="Feedback for the student" maxlength="1000" class="flex-1 border border-line px-3 py-2 text-[14px]">
+      <button class="institution-button institution-button--gold text-[13px] px-4 py-2" type="submit">Save</button>
+    </form>
+  </div>
+  {% else %}<p class="text-muted">No submissions yet.</p>{% endfor %}
+  {% include "_pagination.html" %}
+</div>
+{% endif %}
+
+<script>
+(function () {
+  var wrap = document.getElementById('quiz-questions');
+  var btn = document.getElementById('add-question');
+  if (!wrap || !btn) return;
+  var n = 0;
+  function addQuestion() {
+    var i = n++;
+    var box = document.createElement('div');
+    box.className = 'border border-line p-4';
+    box.innerHTML =
+      '<div class="field mb-2"><label>Question ' + (i + 1) + '</label>' +
+      '<input type="text" name="q' + i + '_text" maxlength="500" required></div>' +
+      '<div class="grid grid-cols-2 gap-2 mb-2">' +
+      [0, 1, 2, 3].map(function (j) {
+        return '<div class="field"><label>Option ' + (j + 1) + '</label>' +
+               '<input type="text" name="q' + i + '_opt' + j + '" maxlength="300"></div>';
+      }).join('') + '</div>' +
+      '<div class="field"><label>Correct option</label>' +
+      '<select name="q' + i + '_correct">' +
+      [0, 1, 2, 3].map(function (j) { return '<option value="' + j + '">' + (j + 1) + '</option>'; }).join('') +
+      '</select></div>';
+    wrap.appendChild(box);
+  }
+  btn.addEventListener('click', addQuestion);
+  addQuestion();
+})();
+</script>
+{% endblock %}

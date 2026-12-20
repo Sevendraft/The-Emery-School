@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}International applicants | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / <a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.admissions') }}">Admissions</a> / International</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">International applicants</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">Applying to The Emery College from outside Ghana.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-[22px] items-start">
+  <div>
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Qualifications</h2>
+      <p>We welcome applications holding qualifications equivalent to WASSCE or SSSCE, including:</p>
+      <ul class="checklist list-none m-0 p-0 grid gap-3">
+        <li>Cambridge A-Levels or International A-Levels</li>
+        <li>IB Diploma or other internationally recognised school-leaving certificates</li>
+        <li>National qualifications from other countries, assessed for equivalence by the Registry</li>
+      </ul>
+      <p class="text-muted text-[14.5px]">International qualifications are reviewed manually — there is no automatic eligibility check. The Registry will contact you if additional documents are needed.</p>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>English language</h2>
+      <p>All teaching is conducted in English. If English is not your first language, you may be asked to demonstrate proficiency — typically through your qualification results or an English test score. The Registry will advise you during review if this applies.</p>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Visa &amp; immigration</h2>
+      <p>International students are responsible for securing the correct student visa or residence permit for Ghana. The College can provide an admission letter, which most embassies require, once your offer is accepted.</p>
+      <p class="text-muted text-[14.5px]">Start your visa application early — processing times vary by country. Contact your nearest Ghanaian embassy or high commission for current requirements.</p>
+    </div>
+
+    <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Fees &amp; payments from abroad</h2>
+      <p>Tuition is invoiced per semester. International students should contact the Finance Office for payment methods available outside Ghana (bank transfer, card payments) and any applicable bank charges.</p>
+    </div>
+  </div>
+
+  <aside class="grid gap-[22px]">
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Before you apply</h3>
+      <ul class="checklist list-none m-0 p-0 grid gap-2.5 text-[15px]">
+        <li>Have your qualification certificates ready to upload (PDF, JPG or PNG)</li>
+        <li>Check <a href="{{ url_for('public.requirements') }}">entry requirements</a> for your chosen programme</li>
+        <li>Ensure your passport is valid for the duration of your studies</li>
+      </ul>
+    </div>
+    <div class="panel bg-[linear-gradient(150deg,#111827,#1f2937)] text-white rounded-xl p-6">
+      <h3 class="text-white mt-0">Questions?</h3>
+      <p class="text-pine-300 text-[15px]">International applications get a manual review — contact the Registry if you need guidance before applying.</p>
+      <a class="inline-flex items-center justify-center gap-2 px-[22px] py-2.5 rounded-full bg-gold-500 text-pine-950 font-sans font-bold text-[14px] border-2 border-transparent hover:bg-gold-400" href="{{ url_for('public.contact') }}">Contact us</a>
+    </div>
+  </aside>
+</div>
+{% endblock %}

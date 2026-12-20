@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timetable — {{ s.full_name }} — The Emery College</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1a2b23; background: #fff; padding: 32px; }
+  .head { text-align: center; border-bottom: 3px double #14332a; padding-bottom: 14px; margin-bottom: 18px; }
+  .head h1 { font-size: 22px; letter-spacing: 2px; color: #14332a; }
+  .head h2 { font-size: 15px; font-weight: normal; color: #5c6b62; margin-top: 4px; }
+  .meta { display: flex; justify-content: space-between; font-size: 13px; margin: 10px 0 16px; color: #33413a; }
+  .meta b { color: #14332a; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th { background: #14332a; color: #fff; padding: 8px 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+  td { border: 1px solid #c9d4cc; padding: 6px 4px; vertical-align: top; height: 64px; }
+  td.time { font-weight: bold; color: #14332a; white-space: nowrap; font-size: 11px; text-align: center; }
+  td.time span { display: block; font-weight: normal; font-size: 9.5px; color: #6b7a70; }
+  .slot { background: #fdf6ec; border: 1px solid #e0cfa8; border-radius: 4px; padding: 5px 6px; height: 100%; }
+  .slot .code { font-weight: bold; color: #14332a; font-size: 11px; }
+  .slot .title { font-size: 10px; color: #3c4a41; margin-top: 1px; line-height: 1.25; }
+  .slot .venue { font-size: 9.5px; color: #6b7a70; margin-top: 3px; }
+  .foot { margin-top: 22px; display: flex; justify-content: space-between; font-size: 11.5px; color: #33413a; }
+  .foot div { border-top: 1px solid #14332a; padding-top: 4px; width: 30%; text-align: center; }
+  .actions { text-align: center; margin-bottom: 16px; }
+  .actions button, .actions a { font: inherit; font-size: 13px; padding: 8px 22px; background: #14332a; color: #fff; border: none; border-radius: 20px; cursor: pointer; text-decoration: none; display: inline-block; }
+  @media print { .actions { display: none; } body { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="actions"><button onclick="window.print()">Print / Save as PDF</button> &nbsp; <a href="{{ url_for('portal.timetable_page') }}">← Back to timetable</a></div>
+<div class="head">
+  <h1>THE EMERY COLLEGE</h1>
+  <h2>STUDENT WEEKLY TIMETABLE</h2>
+</div>
+<div class="meta">
+  <span><b>Student:</b> {{ s.full_name }}</span>
+  <span><b>Index No:</b> {{ s.index_number }}</span>
+  <span><b>Programme:</b> {{ programme.name }}</span>
+  <span><b>Intake:</b> {{ s.intake_year }}</span>
+  <span><b>Generated:</b> {{ generated }}</span>
+</div>
+<table>
+  <thead><tr>
+    <th style="width:70px">Time</th>
+    {% for d in columns %}<th>{{ day_names[d][:3] }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+  {% for start, end in time_rows %}
+    <tr>
+      <td class="time">{{ start }}<span>to {{ end }}</span></td>
+      {% for d in columns %}
+        {% set slot = by_day.get(d, {}).get(start) %}
+        <td>{% if slot %}<div class="slot"><div class="code">{{ slot.module.code }}</div><div class="title">{{ slot.module.title }}</div><div class="venue">{{ slot.venue }} · Sem {{ slot.semester }}</div></div>{% endif %}</td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="foot">
+  <div>Student signature</div>
+  <div>Registry stamp</div>
+  <div>Date issued</div>
+</div>
+<script>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };</script>
+</body>
+</html>

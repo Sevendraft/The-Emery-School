@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Admissions | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Admissions</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Admissions</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">Everything you need to know about entry requirements, the selection process and enrolment at The Emery College.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+<div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-[26px] items-start">
+  <div>
+    <div class="panel bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-5"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">Entry requirements</h2></div>
+      <p>Applicants must be Ghanaian citizens or residents with valid identification. Entry is through one of two routes:</p>
+      <ul class="checklist list-none m-0 p-0 grid gap-3">
+        <li class="flex gap-3 items-start px-4 py-3 border border-line rounded-2xl bg-white text-[15px]"><span class="font-bold text-pine-800 shrink-0">Standard</span><span class="text-muted">WASSCE or SSSCE passes (A1&ndash;D7) in at least five subjects, including English Language and Core Mathematics.</span></li>
+        <li class="flex gap-3 items-start px-4 py-3 border border-line rounded-2xl bg-white text-[15px]"><span class="font-bold text-pine-800 shrink-0">Enhanced</span><span class="text-muted">Credit passes (A1&ndash;C6) in English and Core Mathematics, plus passes (A1&ndash;D7) in three other subjects.</span></li>
+      </ul>
+      <p class="text-[13.5px] text-muted" style="margin-top:14px">Programme-specific requirements are listed on each programme page — see the full <a href="{{ url_for('public.requirements') }}">entry requirements table</a>.</p>
+    </div>
+
+    <div class="panel bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-5"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">The selection process</h2></div>
+      <div class="steps-wrap grid grid-cols-1 md:grid-cols-2 gap-x-[26px]">
+        <div class="flex gap-[18px] items-start bg-white border border-line rounded-2xl px-[22px] py-[18px] relative step-num">
+          <div><h3 class="text-[1.02rem] mt-0 mb-1.5">Application</h3>
+          <p class="m-0 text-muted text-[15px]">Complete the online form and upload your documents. You receive a reference number immediately.</p></div>
+        </div>
+        <div class="flex gap-[18px] items-start bg-white border border-line rounded-2xl px-[22px] py-[18px] relative step-num">
+          <div><h3 class="text-[1.02rem] mt-0 mb-1.5">Eligibility review</h3>
+          <p class="m-0 text-muted text-[15px]">The Registry checks your results against the programme's entry standard.</p></div>
+        </div>
+        <div class="flex gap-[18px] items-start bg-white border border-line rounded-2xl px-[22px] py-[18px] relative step-num">
+          <div><h3 class="text-[1.02rem] mt-0 mb-1.5">Application review</h3>
+          <p class="m-0 text-muted text-[15px]">The Registry checks your submitted documents and academic eligibility.</p></div>
+        </div>
+        <div class="flex gap-[18px] items-start bg-white border border-line rounded-2xl px-[22px] py-[18px] relative step-num">
+          <div><h3 class="text-[1.02rem] mt-0 mb-1.5">Review</h3>
+          <p class="m-0 text-muted text-[15px]">The Registry reviews your file and contacts you if any document or qualification needs clarification.</p></div>
+        </div>
+        <div class="flex gap-[18px] items-start bg-white border border-line rounded-2xl px-[22px] py-[18px] relative step-num">
+          <div><h3 class="text-[1.02rem] mt-0 mb-1.5">Committee decision</h3>
+          <p class="m-0 text-muted text-[15px]">The Admissions Committee records its decision, which appears in your applicant portal.</p></div>
+        </div>
+        <div class="flex gap-[18px] items-start bg-white border border-line rounded-2xl px-[22px] py-[18px] relative step-num">
+          <div><h3 class="text-[1.02rem] mt-0 mb-1.5">Enrolment</h3>
+          <p class="m-0 text-muted text-[15px]">Accept your offer, pay fees and register for courses to begin the semester.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <div class="flex items-center gap-3 mb-5"><span class="w-8 h-[3px] bg-gold-500"></span><h2 class="m-0">Academic calendar &amp; fees</h2></div>
+      <table class="w-full border-collapse text-[14.5px]">
+        <tbody>
+          <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted">Semester 1</td><td class="py-2.5 font-semibold">September &ndash; December</td></tr>
+          <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted">Semester 2</td><td class="py-2.5 font-semibold">January &ndash; April</td></tr>
+          <tr class="border-b border-line"><td class="py-2.5 pr-4 text-muted">Resit &amp; examination period</td><td class="py-2.5 font-semibold">May &ndash; August</td></tr>
+          <tr><td class="py-2.5 pr-4 text-muted">Tuition</td><td class="py-2.5 font-semibold">Invoiced by the Finance Office per semester</td></tr>
+        </tbody>
+      </table>
+      <p class="text-[13.5px] text-muted mt-4">Fees are charged per semester and confirmed at registration. Payment plans and waivers may be arranged through the Finance Office. See <a href="{{ url_for('public.fees') }}">fees &amp; payment</a> for details.</p>
+    </div>
+  </div>
+
+  <aside class="grid gap-[22px]">
+    <div class="panel bg-pine-900 border border-pine-900 rounded-2xl p-6 text-pine-200">
+      <h3 class="text-white mt-0">Ready to apply?</h3>
+      <p class="text-pine-300 text-[15px]">Applications are open for the February and September intakes.</p>
+      <a class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-gold-500 text-pine-950 font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-gold-400 w-full" href="{{ url_for('apply') }}">Start application</a>
+    </div>
+    <div class="panel bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Already applied?</h3>
+      <p class="text-[15px] text-muted">Sign in to your applicant portal to track your application, respond to offers and upload requested documents.</p>
+      <a class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-pine-700 text-pine-800 bg-transparent font-sans font-bold text-[13px] tracking-[0.01em] border-2 cursor-pointer transition hover:bg-pine-50 w-full" href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Applicant sign-in</a>
+    </div>
+    <div class="panel bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Contact the Registry</h3>
+      <p class="text-[15px] text-muted">For questions about eligibility, documents or your application status, contact the Registry office.</p>
+      <a class="text-pine-700 font-semibold text-[15px]" href="{{ url_for('public.contact') }}">Contact us &rarr;</a>
+    </div>
+    <div class="panel bg-white border border-line rounded-2xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">More information</h3>
+      <ul class="list-none m-0 p-0 grid gap-2 text-[15px]">
+        <li><a href="{{ url_for('public.fees') }}">Fees &amp; payment</a></li>
+        <li><a href="{{ url_for('public.international') }}">International applicants</a></li>
+        <li><a href="{{ url_for('public.handbook') }}">Student handbook</a></li>
+        <li><a href="{{ url_for('public.visit') }}">Visit campus</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

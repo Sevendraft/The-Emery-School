@@ -1,0 +1,12 @@
+{% extends 'school_portal/_layout.html' %}{% block school_content %}
+<div class="max-w-3xl"><p class="kicker">Pupil records</p><h1>Edit pupil record</h1><p class="text-muted">Admission number: <strong>{{ pupil.admission_number }}</strong></p>
+<form method="post" class="bg-white border border-line p-5 grid md:grid-cols-2 gap-4"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>First name<input class="w-full border p-2" name="first_name" value="{{ pupil.first_name }}" required></label>
+<label>Last name<input class="w-full border p-2" name="last_name" value="{{ pupil.last_name }}" required></label>
+<label>Date of birth<input class="w-full border p-2" type="date" name="date_of_birth" value="{{ pupil.date_of_birth.isoformat() }}" required></label>
+<label>Gender<select class="w-full border p-2" name="gender"><option value="">Not specified</option><option value="Female" {{ 'selected' if pupil.gender=='Female' }}>Female</option><option value="Male" {{ 'selected' if pupil.gender=='Male' }}>Male</option></select></label>
+<label>Parent/guardian name<input class="w-full border p-2" name="guardian_name" value="{{ pupil.guardian_name }}" required></label>
+<label>Parent/guardian email<input class="w-full border p-2" type="email" name="guardian_email" value="{{ pupil.guardian_email }}" required></label>
+<label>Parent/guardian phone<input class="w-full border p-2" name="guardian_phone" value="{{ pupil.guardian_phone }}" required></label>
+<label>Home address<input class="w-full border p-2" name="address" value="{{ pupil.address or '' }}"></label>
+<div class="md:col-span-2 flex gap-3"><button class="bg-pine-900 text-white px-5 py-2">Save changes</button><a class="border px-5 py-2" href="{{ url_for('school_system.pupils') }}">Cancel</a></div></form></div>{% endblock %}

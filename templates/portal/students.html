@@ -1,0 +1,33 @@
+{% extends "staff/base.html" %}
+{% block title %}Students | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>{% if lecturer_course %}{{ lecturer_course.code }} — {{ lecturer_course.title }}{% else %}Students{% endif %}</h1>
+    <p class="text-muted m-0">{{ total }} student{{ "s" if total != 1 }}{% if lecturer_course %} enrolled &middot; <a class="underline" href="{{ url_for('portal.students') }}">&larr; All my courses</a>{% else %} registered &middot; <a class="underline" href="{{ url_for('portal.students') }}">← Student directory</a>{% endif %}</p>
+  </div>
+  {% if not lecturer_course and g.staff.role in ('registry', 'system_admin') %}<a class="px-4 py-2 rounded-full border-2 border-pine-700 text-pine-800 font-bold text-[13px] no-underline" href="{{ url_for('portal.id_cards') }}">Print ID cards</a>{% endif %}
+</div>
+<form method="get" class="bg-white border border-line rounded-xl p-4 mb-4 grid md:grid-cols-4 gap-3">{% if lecturer_course %}<input type="hidden" name="course" value="{{ lecturer_course.id }}">{% endif %}<input name="q" value="{{ q }}" placeholder="Search name or index number"><select name="status"><option value="">{{ 'Current students' if lecturer_course else 'All statuses' }}</option>{% for v in ['active','deferred','withdrawn','graduated'] %}<option value="{{ v }}" {{ 'selected' if status == v else '' }}>{{ v|capitalize }}{{ ' (alumni)' if v == 'graduated' and lecturer_course else '' }}</option>{% endfor %}</select><input name="intake" type="number" min="2000" max="2100" value="{{ intake or '' }}" placeholder="Intake year"><select name="programme"><option value="">All programmes</option>{% for p in programmes %}<option value="{{ p.id }}" {{ 'selected' if programme == p.id else '' }}>{{ p.code }} — {{ p.name }}</option>{% endfor %}</select><button class="px-4 py-2 rounded-lg border">Filter students</button><a href="{{ url_for('portal.students') }}" class="self-center underline">Clear</a></form>
+{% if lecturer_course %}<p class="text-[13px] text-muted -mt-2 mb-4">Showing current students only. Choose <strong>Graduated (alumni)</strong> or another status above to see past students.</p>{% endif %}
+
+<div class="bg-white border border-line rounded-xl overflow-x-auto shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+  <table class="w-full border-collapse text-[15px] data">
+    <thead><tr>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Index number</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Name</th><th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50">Programme / intake</th><th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50">Status</th>
+    </tr></thead>
+    <tbody>
+    {% for s in students %}
+    <tr class="hover:bg-pine-50">
+      <td class="px-4 py-[13px] border-b border-line align-top"><a href="{{ url_for('portal.staff_student', student_id=s.id) }}"><strong>{{ s.index_number }}</strong></a></td>
+      <td class="px-4 py-[13px] border-b border-line align-top">{{ s.full_name }}</td><td class="px-4 py-[13px] border-b border-line align-top">{{ s.programme.code if s.programme else '—' }} · {{ s.intake_year }}</td><td class="px-4 py-[13px] border-b border-line align-top">{{ (s.status or 'active')|capitalize }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4" class="px-4 py-[13px] border-b border-line align-top"><div class="text-center py-11 px-5 text-muted border-[1.5px] border-dashed border-line rounded-xl bg-white">No students registered yet.</div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include "_pagination.html" %}
+{% endblock %}

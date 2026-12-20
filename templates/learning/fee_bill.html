@@ -1,0 +1,55 @@
+{% extends "staff/base.html" %}
+{% block title %}Bill semester fees | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>Bill semester fees</h1>
+    <p class="text-muted m-0">Charge every active student in a programme for an academic term. Students who already have a charge for the term are skipped.</p>
+  </div>
+  <a class="underline font-semibold self-center" href="{{ url_for('finance.fee_structure') }}">Fee structure</a>
+</div>
+
+<div class="bg-white border border-line rounded-xl p-6 mb-6" style="max-width:560px">
+  <form method="get">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="term_id">Academic term to bill</label>
+      <select name="term_id" id="term_id" class="block border p-2 w-full" onchange="this.form.submit()">
+        <option value="">— choose a term —</option>
+        {% for t in terms %}<option value="{{ t.id }}" {{ 'selected' if term and term.id == t.id }}>{{ t.year.name }} · Semester {{ t.semester }} ({{ t.start_date.strftime('%d %b %Y') }} – {{ t.end_date.strftime('%d %b %Y') }})</option>{% endfor %}
+      </select>
+    </div>
+  </form>
+</div>
+
+{% if term %}
+<form method="post" action="{{ url_for('finance.bill_semester') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="term_id" value="{{ term.id }}">
+  <div class="bg-white border border-line rounded-xl overflow-x-auto shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <table class="w-full border-collapse text-[15px] data">
+      <thead><tr>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Programme</th>
+        <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Active students</th>
+        <th class="text-right text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Already billed</th>
+        <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Fee per student (GHS)</th>
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr class="hover:bg-pine-50">
+        <td class="px-4 py-[13px] border-b border-line align-top"><strong>{{ r.programme.code }}</strong><br><span class="text-[13.5px] text-muted">{{ r.programme.title }}</span></td>
+        <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums">{{ r.students|length }}</td>
+        <td class="px-4 py-[13px] border-b border-line align-top text-right tabular-nums text-muted">{{ r.already_billed }}</td>
+        <td class="px-4 py-[13px] border-b border-line align-top"><input type="text" name="amount_{{ r.programme.id }}" value="{{ '%.2f'|format(r.suggested) if r.suggested is not none else '' }}" inputmode="decimal" placeholder="0.00 — skip" class="border p-2 w-36"></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="px-4 py-[13px] text-muted">No programmes configured.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-sm text-muted mt-4">Amounts are pre-filled from the <a class="underline" href="{{ url_for('finance.fee_structure') }}">fee structure</a> — adjust any programme before billing. Leave a field at 0.00 or empty to skip that programme. Any prepayment credit a student holds is applied automatically when the balance is checked.</p>
+  <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit" onclick="return confirm('Create fee charges for all listed students?')">Bill {{ term.year.name }} · Semester {{ term.semester }}</button>
+</form>
+{% endif %}
+{% endblock %}

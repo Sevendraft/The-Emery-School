@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block main_class %}em-portal-container{% endblock %}
+{% block site_header %}{% set portal_label = 'EMS' %}{% include "_portal_header.html" %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block body %}
+<div class="max-w-7xl mx-auto px-5 py-8"><div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5 mb-7"><div><div class="text-xs uppercase tracking-widest text-muted">THE EMERY COLLEGE</div><div class="font-semibold">Learning Management System</div><div class="text-sm text-muted">{{ s.full_name }} · {{ s.index_number }}</div></div><nav class="flex flex-wrap gap-4 text-sm font-semibold"><a href="{{ url_for('lms.dashboard') }}">My Courses</a><a href="{{ url_for('portal.dashboard') }}" target="_blank" rel="noopener noreferrer">Student Portal</a><form method="post" action="{{ url_for('portal.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="font-semibold">Sign out</button></form></nav></div>{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="mb-4 rounded-lg border border-line p-3">{{ message }}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</div>
+{% endblock %}

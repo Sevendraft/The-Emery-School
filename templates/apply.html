@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Apply | The Emery College{% endblock %}
+
+{% block hero %}
+<section class="relative overflow-hidden bg-white border-b border-line">
+  <div class="absolute inset-0 bg-[radial-gradient(800px_400px_at_90%_-10%,rgba(58,104,84,0.10),transparent_60%)]"></div>
+  <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
+    <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Apply</div>
+    <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Application form</h1>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">
+      {% if configured and open_windows %}
+        Applications are open for the
+        {% for w in open_windows %}{{ w.intake_label }}{{ ", " if not loop.last }}{% endfor %}
+        {% if open_windows|selectattr('programme_id')|list %}(selected programmes){% endif %}.
+      {% elif configured %}
+        Applications are currently closed. Please check back when the next intake opens.
+      {% else %}
+        Apply for the February or September {{ intake }} intake.
+      {% endif %}
+      Fields marked <span class="text-gold-600">*</span> are required.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block body %}
+{% macro render_field(f) %}
+  <div class="field mb-[18px]">
+    {{ f.label() }}
+    {{ f() }}
+    {% for e in f.errors %}<span class="text-[#a12424] text-[13.5px] font-semibold block mt-[5px]">{{ e }}</span>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% if configured and not open_windows %}
+<div class="max-w-[920px] bg-white border border-line rounded-xl p-[30px] shadow-sm">
+  <h2 class="mt-0">Applications are closed</h2>
+  <p class="text-body">No intake is currently accepting applications. Please return when the next admissions window opens, or contact the Registry office for enquiries.</p>
+  <p class="m-0"><a class="inline-flex items-center justify-center px-6 py-2.5 bg-pine-700 text-white font-sans font-bold text-[14px] rounded-full no-underline" href="{{ url_for('public.admissions') }}">Admissions information</a></p>
+</div>
+{% else %}
+<form method="post" enctype="multipart/form-data" action="{{ url_for('apply') }}" class="max-w-[920px]">
+  {{ form.csrf_token }}
+  {% if form.errors %}
+    <div class="bg-[#fbeaea] border border-[#f0c9c9] text-[#a12424] rounded-[10px] px-[18px] py-[13px] font-semibold mb-[22px]">
+      Please correct the errors below and submit again.
+    </div>
+  {% endif %}
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Personal details</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+      {{ render_field(form.full_name) }}{{ render_field(form.email) }}
+      {{ render_field(form.phone) }}{{ render_field(form.date_of_birth) }}
+    </div>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Programme and qualification</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+      {{ render_field(form.programme_code) }}{{ render_field(form.intake) }}
+      {{ render_field(form.qualification) }}
+    </div>
+    <p class="text-[13.5px] text-muted">WASSCE grades use the WASSCE grading scale (A1&ndash;F9). Applicants with other
+    qualifications are reviewed manually by the Registry.</p>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]" id="gscse-card">
+    <h2>GCSE results</h2>
+    <p class="text-[13.5px] text-muted -mt-2 mb-4">Entry begins with <strong>GCSE or an equivalent qualification</strong>.
+    Enter your English Language and Mathematics grades (9&ndash;1 scale), then up to four other subjects.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+      {{ render_field(form.gscse_english) }}{{ render_field(form.gscse_maths) }}
+    </div>
+    <h3 class="text-[13px] font-extrabold uppercase tracking-[0.08em] text-pine-700 mt-5">Other subjects</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+      {% for i in [1,2,3,4] %}
+      <div class="grid grid-cols-[1fr_90px] gap-3 items-end">
+        {{ render_field(form['gscse' ~ i ~ '_subject']) }}
+        {{ render_field(form['gscse' ~ i ~ '_grade']) }}
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-[13.5px] text-muted">A grade 4 or above is a standard pass. Leave rows blank if you sat fewer subjects.</p>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]" id="wassce-card">
+    <h2>WASSCE results</h2>
+    <p class="text-[13.5px] text-muted -mt-2 mb-4">Enter your four <strong>core subjects</strong>, then choose up to four
+    <strong>elective subjects</strong> and their grades.</p>
+    <h3 class="text-[13px] font-extrabold uppercase tracking-[0.08em] text-pine-700 mt-0">Core subjects</h3>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-x-[22px]">
+      {{ render_field(form.english) }}{{ render_field(form.maths) }}
+      {{ render_field(form.integrated_science) }}{{ render_field(form.social_studies) }}
+    </div>
+    <h3 class="text-[13px] font-extrabold uppercase tracking-[0.08em] text-pine-700 mt-5">Elective subjects</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+      {% for i in [1,2,3,4] %}
+      <div class="grid grid-cols-[1fr_110px] gap-3 items-end">
+        {{ render_field(form['elective' ~ i ~ '_subject']) }}
+        {{ render_field(form['elective' ~ i ~ '_grade']) }}
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-[13.5px] text-muted">Leave elective rows blank if you sat fewer than four electives.
+    Leave everything blank if WASSCE does not apply to your qualification.</p>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h2>Supporting documents</h2>
+    <p class="text-[15px] text-muted">Upload clear scans or photos of your certificates and a passport-size photo.
+    PDF, JPG or PNG only — up to 10 MB in total.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-[22px]">
+      {{ render_field(form.photo) }}{{ render_field(form.certificate) }}
+      {{ render_field(form.national_id) }}{{ render_field(form.prior_learning) }}
+    </div>
+  </div>
+
+  <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <div class="check flex gap-2.5 items-start my-1.5 mb-1">
+      {{ form.consent() }}
+      <label for="consent" class="font-medium text-[15px] text-body">{{ form.consent.label.text }}</label>
+    </div>
+    {% for e in form.consent.errors %}<div class="text-[#a12424] text-[13.5px] font-semibold block mt-[5px]">{{ e }}</div>{% endfor %}
+    <div class="mt-[26px] flex gap-3.5 items-center flex-wrap">
+      <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-gold-500 text-pine-950 font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-gold-400 hover:-translate-y-px" type="submit">Submit application</button>
+      <a class="text-pine-700 font-semibold text-[15px] hover:text-pine-600" href="{{ url_for('public.home') }}">Cancel</a>
+    </div>
+  </div>
+</form>
+<script>
+(function () {
+  var qual = document.getElementById('qualification');
+  var wassce = document.getElementById('wassce-card');
+  var gscse = document.getElementById('gscse-card');
+  if (!qual || !wassce || !gscse) return;
+  function sync() {
+    var v = qual.value;
+    wassce.style.display = v === 'wassce' ? '' : 'none';
+    gscse.style.display = v === 'gscse' ? '' : 'none';
+    wassce.querySelectorAll('select').forEach(function (s) { s.disabled = v !== 'wassce'; });
+    gscse.querySelectorAll('select').forEach(function (s) { s.disabled = v !== 'gscse'; });
+  }
+  qual.addEventListener('change', sync);
+  sync();
+})();
+</script>
+{% endif %}
+
+{% endblock %}

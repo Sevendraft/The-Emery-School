@@ -1,0 +1,39 @@
+{% extends 'school_portal/_auth_layout.html' %}
+{% block title %}School Portal Sign In | The Emery School International{% endblock %}
+{% block heading %}School Portal{% endblock %}
+{% block subtitle %}Choose your account type to sign in{% endblock %}
+{% block auth_form %}
+<form id="school-login-form" method="post" action="{{ url_for('school_system.student_login') }}" autocomplete="on">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="role-switch" role="radiogroup" aria-label="Choose portal account">
+<label><input type="radio" name="portal_role" value="student" checked> Student</label>
+<label><input type="radio" name="portal_role" value="parent"> Parent / Guardian</label>
+</div>
+<label class="field" id="student-identity"><span>Student number</span><input id="student-username" name="username" autocomplete="username" placeholder="Enter your student number" required autofocus></label>
+<label class="field" id="parent-identity" hidden><span>Email address</span><input id="parent-email" type="email" name="email" autocomplete="email" placeholder="Enter your registered email" disabled></label>
+<label class="field"><span>Password</span><div class="password-wrap"><input id="school-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button class="toggle-password" type="button" data-password-toggle="school-password" aria-label="Show password">Show</button></div></label>
+<div class="form-options"><label class="remember"><input type="checkbox" name="remember_me"> Remember me</label><a class="text-link" id="parent-forgot" href="{{ url_for('school_system.parent_forgot_password') }}" hidden>Forgot password?</a><span id="student-help">Need help? Contact the school office.</span></div>
+<button class="submit" type="submit">Sign in</button>
+</form>
+<p class="support" id="student-support">Access your timetable, assignments, fee status, student ID and school updates.</p>
+<p class="support" id="parent-support" hidden>View your ward’s reports, fee statements and school news. <a href="{{ url_for('school_system.parent_register') }}">Create a parent account</a></p>
+<script>
+(function(){
+var form=document.getElementById('school-login-form'),radios=form.querySelectorAll('input[name="portal_role"]');
+var studentWrap=document.getElementById('student-identity'),parentWrap=document.getElementById('parent-identity');
+var studentInput=document.getElementById('student-username'),parentInput=document.getElementById('parent-email');
+var forgot=document.getElementById('parent-forgot'),help=document.getElementById('student-help');
+var studentSupport=document.getElementById('student-support'),parentSupport=document.getElementById('parent-support');
+function update(){
+var parent=form.querySelector('input[name="portal_role"]:checked').value==='parent';
+form.action=parent?"{{ url_for('school_system.parent_login') }}":"{{ url_for('school_system.student_login') }}";
+studentWrap.hidden=parent;parentWrap.hidden=!parent;studentInput.disabled=parent;studentInput.required=!parent;
+parentInput.disabled=!parent;parentInput.required=parent;forgot.hidden=!parent;help.hidden=parent;
+studentSupport.hidden=parent;parentSupport.hidden=!parent;
+}
+radios.forEach(function(r){r.addEventListener('change',update);});
+if(new URLSearchParams(window.location.search).get('role')==='parent')radios[1].checked=true;
+update();
+})();
+</script>
+{% endblock %}

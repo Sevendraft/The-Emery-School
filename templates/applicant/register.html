@@ -1,0 +1,30 @@
+{% extends "auth_base.html" %}
+{% block title %}Create applicant account | The Emery College{% endblock %}
+{% block portal_label %}Applicant Portal{% endblock %}
+
+{% block auth_content %}
+<div class="max-w-[460px] mx-auto mt-[30px] mb-2.5">
+  <div class="form-card bg-white border border-line rounded-xl px-[34px] py-9 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+    <h1 class="text-[1.55rem] mb-1">Create your account</h1>
+    <p class="sub text-muted text-[15px] mb-[22px]">Use your email address and a password to apply and track your application.</p>
+    <form method="post" action="{{ url_for('applicant.register', next=next) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field mb-[18px]">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" required autocomplete="username" placeholder="you@example.com">
+      </div>
+      <div class="field mb-[18px]">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" minlength="10" required autocomplete="new-password">
+        <span class="block text-[13px] text-muted mt-[5px]">At least 10 characters.</span>
+      </div>
+      <div class="field mb-[18px]">
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" type="password" minlength="10" required autocomplete="new-password">
+      </div>
+      <button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px w-full" type="submit">Create account</button>
+    </form>
+    <p class="mt-5 text-center text-[15px] text-muted">Already have an account? <a class="text-pine-700 font-semibold hover:text-pine-600" href="{{ url_for('applicant.login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

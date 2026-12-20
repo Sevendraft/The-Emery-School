@@ -1,0 +1,71 @@
+{% extends "learning/base.html" %}
+{% block title %}{{ m.code }} {{ m.title }} | {{ s.index_number }} | The Emery College{% endblock %}
+{% block content %}
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <p class="text-[13.5px] text-muted" style="margin-bottom:4px"><a href="{{ url_for('lms.dashboard') }}">&larr; Back to dashboard</a></p>
+    <h1><span class="font-serif font-bold text-pine-800 bg-pine-50 border border-pine-200 px-[9px] py-0.5 rounded-md text-[14px]">{{ m.code }}</span> {{ m.title }}</h1>
+    <p class="text-muted m-0">{{ m.credits }} credits &middot; {{ "with practical" if m.has_practical else "theory" }}</p>
+  </div>
+</div>
+
+{% for kind, heading in [("announcement", "Announcements"), ("material", "Course materials"), ("assignment", "Assignments")] %}
+<div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+  <div class="flex items-center justify-between gap-3 flex-wrap mb-3.5"><h2 class="m-0">{{ heading }}</h2></div>
+  {% for p in posts if p.kind == kind %}
+  <div class="border border-line border-l-4 border-l-gold-500 bg-white rounded-r-[10px] rounded-l-none px-5 py-4 mb-3.5">
+    <div class="flex items-center justify-between gap-3 flex-wrap mb-1.5">
+      <h3 class="m-0 text-[1.05rem]">{{ p.title }}</h3>
+      {% if kind == "assignment" and p.due_at %}<span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#fdf3e0] text-[#8a5a10] border border-[#ecd9ac] rounded-full whitespace-nowrap">Due {{ p.due_at.strftime("%d %b %Y %H:%M") }} GMT</span>{% endif %}
+    </div>
+    {% if p.body %}<p>{{ p.body }}</p>{% endif %}
+    {% if p.stored_name %}<p><a class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full border-pine-700 text-pine-800 bg-transparent font-sans font-bold text-[13px] tracking-[0.01em] border-2 cursor-pointer transition hover:bg-pine-50 hover:text-pine-800" href="{{ url_for('lms.post_file', post_id=p.id) }}">Download file</a></p>{% endif %}
+    {% if kind == "assignment" %}
+      {% set work = mine.get(p.id) %}
+      {% if work %}<p class="text-[13.5px] text-muted">Submitted {{ work.submitted_at.strftime("%d %b %H:%M") }}.{% if work.feedback %} <strong>Feedback:</strong> {{ work.feedback }}{% endif %}</p>{% endif %}
+      {% if now <= p.due_at %}
+      <form method="post" enctype="multipart/form-data" action="{{ url_for('lms.submit', post_id=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field mb-[10px]">
+          <label for="file-{{ p.id }}">Your work (PDF, JPG, PNG, ZIP, DOCX or PPTX)</label>
+          <input type="file" name="file" id="file-{{ p.id }}" required>
+        </div>
+        <button class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-pine-700 text-white font-sans font-bold text-[13px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit">{{ "Replace submission" if work else "Submit" }}</button>
+      </form>
+      {% endif %}
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="text-muted">Nothing yet.</p>
+  {% endfor %}
+</div>
+{% endfor %}
+
+<div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+  <h2 class="mt-0">Quizzes</h2>
+  {% for q in quizzes %}
+  {% set att = attempts.get(q.id) %}
+  <div class="border border-line border-l-4 border-l-gold-500 px-5 py-4 mb-3.5">
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <div>
+        <strong>{{ q.title }}</strong>
+        <div class="text-[13px] text-muted">{{ q.questions|length }} questions &middot; {{ q.opens_at.strftime("%d %b %Y %H:%M") }} – {{ q.closes_at.strftime("%d %b %Y %H:%M") }} GMT</div>
+      </div>
+      {% if att %}
+      <span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#e7f5ec] text-[#146c3f] border border-[#bfe3cc]">{{ att.score }}/{{ q.questions|length }} &middot; {{ (att.score * 100 / q.questions|length)|round|int }}%</span>
+      {% elif now < q.opens_at %}
+      <span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-pine-50 text-pine-600 border border-pine-200">Opens {{ q.opens_at.strftime("%d %b %H:%M") }}</span>
+      {% elif now > q.closes_at %}
+      <span class="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 bg-[#fbeaea] text-[#a12424] border border-[#f0c9c9]">Closed</span>
+      {% else %}
+      <a class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-pine-700 text-white font-sans font-bold text-[13px] border-0 cursor-pointer hover:bg-pine-600 hover:no-underline" href="{{ url_for('lms.quiz_page', quiz_id=q.id) }}">Take quiz</a>
+      {% endif %}
+    </div>
+    {% if att %}<p class="text-[13px] text-muted mb-0 mt-1">Attempted {{ att.submitted_at.strftime("%d %b %Y %H:%M") }} &middot; <a href="{{ url_for('lms.quiz_page', quiz_id=q.id) }}">review answers</a></p>{% endif %}
+  </div>
+  {% else %}
+  <p class="text-muted">No quizzes for this course.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

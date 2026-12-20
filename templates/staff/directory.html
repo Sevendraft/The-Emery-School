@@ -1,0 +1,46 @@
+{% extends "staff/base.html" %}
+{% block title %}Staff directory | The Emery College{% endblock %}
+{% block content %}
+<div class="mb-7"><p class="kicker">STAFF DIRECTORY</p><h1>Staff directory</h1>
+<p class="text-muted">All staff accounts grouped into teaching and non-teaching staff.</p></div>
+
+<div class="grid md:grid-cols-2 gap-5 mb-8">
+  <a href="{{ url_for('review.directory_teaching') }}" class="block bg-white border border-line rounded-xl p-6 hover:border-pine-600 transition">
+    <div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Teaching staff</div>
+    <div class="text-3xl font-bold text-pine-800 mt-1">{{ teaching_count }}</div>
+    <p class="text-sm text-muted mt-2 mb-0">College lecturers and school teachers — ranks, departments and assignments.</p>
+    <span class="underline text-sm font-semibold mt-3 inline-block">View teaching staff →</span>
+  </a>
+  <a href="{{ url_for('review.directory_non_teaching') }}" class="block bg-white border border-line rounded-xl p-6 hover:border-pine-600 transition">
+    <div class="text-[11.5px] tracking-[0.08em] uppercase text-muted font-bold">Non-teaching staff</div>
+    <div class="text-3xl font-bold text-pine-800 mt-1">{{ non_teaching_count }}</div>
+    <p class="text-sm text-muted mt-2 mb-0">Registry, committee, finance, admin and support roles.</p>
+    <span class="underline text-sm font-semibold mt-3 inline-block">View non-teaching staff →</span>
+  </a>
+</div>
+
+{% if can_manage %}
+<section class="bg-white border border-line rounded-xl p-6">
+<h2 class="mt-0">Add a staff account</h2>
+<p class="text-sm text-muted">Creates the login and staff profile in one step. Teaching staff get course or class assignments afterwards.</p>
+<form method="post" action="{{ url_for('review.directory_add_staff') }}" class="grid md:grid-cols-3 gap-4">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="field"><label>Full name *</label><input name="full_name" required maxlength="160"></div>
+<div class="field"><label>Email address *</label><input type="email" name="email" required maxlength="254"></div>
+<div class="field"><label>Temporary password *</label><input type="password" name="password" required minlength="12" autocomplete="new-password"></div>
+<div class="field"><label>Role *</label><select name="role">{% for role in ['lecturer','school_teacher','registry','school_registry','committee','finance'] %}<option value="{{ role }}">{{ role_labels.get(role, role) }}</option>{% endfor %}</select></div>
+<div class="field"><label>Employee ID</label><input name="employee_id" maxlength="40"></div>
+<div class="field"><label>Phone</label><input name="phone" maxlength="40"></div>
+<div class="field"><label>Rank</label><input name="rank" maxlength="80" placeholder="e.g. Senior Lecturer, Teacher"></div>
+<div class="field"><label>Department</label><input name="department" maxlength="120"></div>
+<div class="field"><label>Designation</label><input name="designation" maxlength="120"></div>
+<div class="field"><label>Employment type</label><input name="employment_type" maxlength="40" placeholder="Full-time / Part-time"></div>
+<div class="field"><label>Start date</label><input type="date" name="start_date"></div>
+<div class="field"><label>Highest qualification</label><input name="highest_qualification" maxlength="160" placeholder="e.g. MSc, BEd, PhD"></div>
+<div class="field md:col-span-2"><label>Qualification details</label><input name="qualification_details" maxlength="300" placeholder="Institution and year"></div>
+<div class="field"><label>Other qualifications</label><input name="qualifications" maxlength="500" placeholder="School teachers only"></div>
+<div class="md:col-span-3"><button class="px-5 py-2.5 bg-pine-700 text-white font-bold" type="submit">Create staff account</button></div>
+</form>
+</section>
+{% endif %}
+{% endblock %}

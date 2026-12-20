@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admission letter — {{ a.reference }} | {{ institution }}</title>
+<style>
+  body { font-family: Georgia, 'Times New Roman', serif; color: #1c2b23; max-width: 760px; margin: 0 auto; padding: 48px 32px; line-height: 1.65; }
+  .letterhead { text-align: center; border-bottom: 3px double #1c2b23; padding-bottom: 20px; margin-bottom: 36px; }
+  .letterhead h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: 0.04em; }
+  .letterhead p { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.14em; color: #5a6b60; }
+  .meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 30px; }
+  .letter-title { text-align: center; font-size: 18px; letter-spacing: 0.12em; text-transform: uppercase; margin: 26px 0; }
+  .body p { margin: 0 0 16px; }
+  .ref-box { border: 1px solid #b9c4bc; border-radius: 8px; padding: 14px 18px; margin: 20px 0; font-size: 14.5px; background: #fafcf9; }
+  .ref-box td { padding: 3px 12px 3px 0; vertical-align: top; }
+  .ref-box td:first-child { color: #5a6b60; white-space: nowrap; }
+  .signature { margin-top: 48px; }
+  .signature .name { font-size: 17px; }
+  .signature .role { color: #5a6b60; font-size: 13.5px; }
+  .print-bar { position: fixed; top: 0; left: 0; right: 0; background: #1c2b23; color: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+  .print-bar a, .print-bar button { color: #fff; background: #c9a227; border: 0; padding: 7px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; text-decoration: none; font-size: 14px; }
+  .print-bar .back { background: transparent; border: 1px solid #fff; }
+  @media print { .print-bar { display: none; } body { padding: 0; } .letterhead { border-bottom-color: #000; } }
+</style>
+</head>
+<body>
+<div class="print-bar">
+  <span>Admission letter — {{ a.reference }}</span>
+  <span>
+    <a class="back" href="{{ url_for('applicant.dashboard') }}">← Back to portal</a>
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </span>
+</div>
+
+<div class="letterhead">
+  <h1>{{ institution }}</h1>
+  <p>Office of the Registrar</p>
+</div>
+
+<div class="meta">
+  <span>{{ letter_date.strftime('%d %B %Y') }}</span>
+  <span>Ref: <strong>{{ a.reference }}</strong></span>
+</div>
+
+<p>Dear <strong>{{ a.full_name }}</strong>,</p>
+
+<div class="letter-title">Offer of Admission</div>
+
+<div class="body">
+<p>We are pleased to inform you that your application to {{ institution }} has been accepted.
+It gives us great pleasure to offer you admission to the programme stated below for the
+{{ a.intake_label }} intake.</p>
+
+<table class="ref-box" style="width:100%;border-collapse:collapse">
+  <tr><td>Applicant</td><td><strong>{{ a.full_name }}</strong></td></tr>
+  <tr><td>Programme</td><td><strong>{{ programme.name if programme else a.programme_code }}</strong>{% if programme %} ({{ programme.code }}){% endif %}</td></tr>
+  <tr><td>Intake</td><td>{{ a.intake_label }}</td></tr>
+  {% if academic_year %}<tr><td>Academic year</td><td>{{ academic_year.name }}</td></tr>{% endif %}
+  {% if student %}<tr><td>Index / student number</td><td><strong>{{ student.index_number }}</strong></td></tr>{% endif %}
+  <tr><td>Application reference</td><td>{{ a.reference }}</td></tr>
+</table>
+
+<p>Please report to the College on the resumption date published in the academic calendar,
+where you will complete registration and receive your student credentials.
+Your student portal login details will be shared by the Registry before resumption.</p>
+
+<p>If you have any questions about your admission or the enrolment process, please contact
+the Registry through the contact details on our website.</p>
+
+<p>We welcome you to {{ institution }} and look forward to having you join our student body.</p>
+
+<div class="signature">
+  <p class="name">The Registrar</p>
+  <p class="role">{{ institution }}</p>
+</div>
+</div>
+</body>
+</html>

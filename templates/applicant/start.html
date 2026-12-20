@@ -1,0 +1,12 @@
+{% extends "applicant/base.html" %}
+{% block title %}My applications | The Emery College{% endblock %}
+
+{% block content %}
+<div class="max-w-[640px] mx-auto mt-[30px]">
+  <div class="form-card bg-white border border-line rounded-xl px-[34px] py-9 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)] text-center">
+    <h1 class="text-[1.55rem] mb-1">Welcome to the applicant portal</h1>
+    <p class="text-muted text-[15px] mb-[22px]">You haven't submitted an application yet. Start one now — it only takes a few minutes.</p>
+    <a class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-gold-500 text-pine-950 font-sans font-bold text-[15px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-gold-400" href="{{ url_for('apply') }}">Start your application</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "staff/base.html" %}
+{% import "_macros.html" as ui %}
+{% block title %}{{ a.full_name }} | The Emery College{% endblock %}
+{% block content %}
+{% set token %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endset %}
+
+<div class="flex items-end justify-between gap-[18px] flex-wrap mb-[26px]">
+  <div>
+    <h1>{{ a.full_name }}</h1>
+    <p class="text-muted m-0"><strong>{{ a.reference }}</strong> &middot; {{ a.programme_code }} &middot; {{ a.qualification|upper }} &middot; {{ a.intake_year }} intake</p>
+  </div>
+  <div class="flex gap-2 flex-wrap items-center">
+    {{ ui.status_badge(a.status) }}
+    {{ ui.eligibility_badge(a.eligibility) }}
+    {% if a.status == "offered" and not offer_released %}<span class="text-[12px] text-muted self-center">offer releases{{ ' ' + release_date.strftime('%d %b %Y') if release_date else '' }}</span>{% endif %}
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-[26px] items-start">
+  <div>
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Applicant details</h2>
+      <table class="w-full border-collapse text-[15px] data" style="font-size:.92rem">
+        <tr><td class="text-muted" style="width:130px;border:0;padding:5px 0">Email</td><td style="border:0;padding:5px 0">{{ a.email }}</td></tr>
+        <tr><td class="text-muted" style="border:0;padding:5px 0">Phone</td><td style="border:0;padding:5px 0">{{ a.phone }}</td></tr>
+        <tr><td class="text-muted" style="border:0;padding:5px 0">Date of birth</td><td style="border:0;padding:5px 0">{{ a.date_of_birth }}</td></tr>
+        <tr><td class="text-muted" style="border:0;padding:5px 0">Applied</td><td style="border:0;padding:5px 0">{{ a.created_at.strftime("%d %b %Y %H:%M") }}</td></tr>
+        <tr><td class="text-muted" style="border:0;padding:5px 0">Results</td><td style="border:0;padding:5px 0">
+          English {{ a.results.english or "—" }}, Maths {{ a.results.maths or "—" }}
+          {% if a.results.integrated_science %}, Integrated Science {{ a.results.integrated_science }}{% endif %}
+          {% if a.results.social_studies %}, Social Studies {{ a.results.social_studies }}{% endif %}
+          {% for e in a.results.electives or [] %}, {{ e.subject }} {{ e.grade }}{% endfor %}
+          {% if a.results.others %}, others {{ a.results.others|join(", ") }}{% endif %}
+          {% if a.qualification not in ('wassce', 'gscse') %}<span class="text-muted">({{ a.qualification|upper }} — manual review)</span>{% endif %}</td></tr>
+      </table>
+    </div>
+
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>Documents</h2>
+      {% for d in a.documents %}
+      <p style="margin:6px 0"><a href="{{ url_for('review.document', doc_id=d.id) }}">{{ d.kind|replace("_"," ")|capitalize }}</a></p>
+      {% else %}<p class="text-muted">No documents.</p>{% endfor %}
+    </div>
+
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h2>History</h2>
+      {% for r in history %}
+      <p class="text-[13.5px]" style="margin:8px 0;border-left:3px solid var(--line,#e7e9ec);padding-left:12px">
+        <strong>{{ r.action|replace("_"," ")|capitalize }}</strong> — {{ r.staff.email }}<br>
+        <span class="text-muted">{{ r.created_at.strftime("%d %b %Y %H:%M") }}{% if r.note %} &middot; {{ r.note }}{% endif %}</span>
+      </p>
+      {% else %}<p class="text-muted">No actions yet.</p>{% endfor %}
+    </div>
+  </div>
+
+  <aside class="grid gap-[22px]">
+    {% if a.status == "accepted" and g.staff.role == "registry" %}
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-sm">
+      <h3 class="mt-0">Student registration</h3>
+      {% if student_account %}<p class="text-[13.5px] text-muted">Converted to student record {{ student_account.student_id }}. No duplicate entry is needed.</p><a class="underline" href="{{ url_for('portal.staff_student', student_id=student_account.student_id) }}">Open student record →</a>
+      {% else %}<p class="text-[13.5px] text-muted">The applicant has accepted the offer. Student conversion normally happens automatically; use this idempotent recovery action only if conversion was interrupted.</p><form method="post" action="{{ url_for('portal.register', app_id=a.id) }}">{{ token }}<button class="inline-flex items-center justify-center gap-2 px-[26px] py-3 rounded-full bg-pine-700 text-white font-sans font-bold text-[15px] w-full" type="submit">Complete student conversion</button></form>{% endif %}
+    </div>
+    {% endif %}
+
+    {% if actions %}
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Record an action</h3>
+      <form method="post">{{ token }}
+        <div class="field mb-[18px]">
+          <label for="note">Note <span class="text-[13.5px] text-muted" style="font-weight:400">(optional)</span></label>
+          <input type="text" name="note" id="note" maxlength="500">
+        </div>
+        <div class="flex gap-2.5 flex-wrap">
+          {% for x in actions %}
+          <button class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full font-sans font-bold text-[13px] tracking-[0.01em] border-2 cursor-pointer transition hover:-translate-y-px {% if x == 'offered' %}bg-gold-500 text-pine-950 border-transparent hover:bg-gold-400{% else %}border-pine-700 text-pine-800 bg-transparent hover:bg-pine-50{% endif %}" name="action" value="{{ x }}" type="submit">{{ x|replace("_"," ")|capitalize }}</button>
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if g.staff.role == "registry" %}
+    <div class="panel bg-white border border-line rounded-xl p-6 shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
+      <h3 class="mt-0">Message to applicant</h3>
+      <form method="post" action="{{ url_for('applicant.send_notice', app_id=a.id) }}">{{ token }}
+        <div class="field mb-[18px]">
+          <label for="message">Message <span class="text-[13.5px] text-muted" style="font-weight:400">(the applicant will see this)</span></label>
+          <input type="text" name="message" id="message" maxlength="500" required>
+        </div>
+        <div class="field mb-[18px]">
+          <label for="document">Ask for a new copy of</label>
+          <select name="document" id="document">
+            <option value="">Nothing</option>
+            {% for d in a.documents %}<option value="{{ d.kind }}">{{ d.kind|replace("_"," ") }}</option>{% endfor %}
+          </select>
+        </div>
+        <button class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-pine-700 text-white font-sans font-bold text-[13px] tracking-[0.01em] border-2 border-transparent cursor-pointer transition hover:bg-pine-600 hover:-translate-y-px" type="submit">Send to applicant portal</button>
+      </form>
+    </div>
+
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

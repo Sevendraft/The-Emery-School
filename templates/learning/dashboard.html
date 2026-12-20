@@ -1,0 +1,8 @@
+{% extends "learning/base.html" %}
+{% block title %}Learning Management System | The Emery College{% endblock %}
+{% block content %}
+<div class="mb-8"><p class="text-sm uppercase tracking-wider text-muted">The Emery College</p><h1 class="text-3xl font-bold">Learning Management System</h1><p class="text-muted">Your courses, learning materials, assignments and assessments.</p></div>
+<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
+{% for card in cards %}<a class="block rounded-xl border border-line bg-white p-6 hover:shadow-md" href="{{ url_for('lms.module_page', module_id=card.m.id) }}"><div class="text-sm font-bold text-pine-700">{{ card.m.code }}</div><h2 class="text-xl font-semibold mt-2">{{ card.m.title }}</h2><p class="text-sm text-muted">{{ card.m.credits }} credits</p><div class="flex flex-wrap gap-2 mt-4 text-xs text-muted"><span>{{ card.materials }} materials</span><span>{{ card.assignments }} assignments</span><span>{{ card.quizzes }} quizzes</span></div></a>{% else %}<p class="text-muted">No registered courses are currently available in your LMS.</p>{% endfor %}
+</div>
+{% endblock %}

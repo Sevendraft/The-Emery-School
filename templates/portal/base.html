@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block main_class %}em-portal-container{% endblock %}
+{% block site_header %}{% set portal_label = 'Student Portal' %}{% include "_portal_header.html" %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block body %}
+{% set ep = request.endpoint %}
+<div class="em-portal-layout">
+
+  <aside class="em-portal-sidebar">
+    <div class="em-portal-identity">
+      <div class="em-avatar relative overflow-hidden">{{ s.full_name[:1] }}<img src="{{ url_for('portal.photo') }}" alt="" class="absolute inset-0 w-full h-full object-cover" onerror="this.remove()"></div>
+      <div><div class="em-identity-name">{{ s.full_name }}</div>
+      <div class="em-identity-meta">{{ s.index_number }}</div>
+      <div class="em-identity-sub">{{ programme.name }} &middot; {{ s.intake_year }}</div></div>
+    </div>
+
+    <nav class="em-portal-menu">
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.dashboard' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.dashboard') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>Dashboard
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.timetable_page' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.timetable_page') }}"><span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>Timetable</a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.examinations' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.examinations') }}"><span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>Examinations</a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.results' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.results') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>My Results
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.finance_page' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.finance_page') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>Financial Information
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.notices' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.notices') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>Notices
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.support' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.support') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>Support &amp; Requests
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold border-b border-line {{ 'active bg-pine-50 text-pine-800 border-l-4 border-l-gold-500' if ep == 'portal.profile' else 'text-body hover:bg-pine-50 hover:no-underline' }}" href="{{ url_for('portal.profile') }}">
+        <span class="w-1.5 h-1.5 bg-gold-500 inline-block"></span>My Profile
+      </a>
+      <form method="post" action="{{ url_for('portal.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="w-full text-left flex items-center gap-3 px-4 py-3 text-[14.5px] font-semibold text-body hover:bg-pine-50 border-0 bg-transparent cursor-pointer" type="submit">
+          <span class="w-1.5 h-1.5 bg-pine-300 inline-block"></span>Sign out
+        </button>
+      </form>
+    </nav>
+  </aside>
+
+  <div class="em-portal-main">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
