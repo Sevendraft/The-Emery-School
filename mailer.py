@@ -1,17 +1,20 @@
 """Outbound email via SMTP. Configure in .env:
 
-    SMTP_HOST=smtp.example.com
-    SMTP_PORT=587            # 587 = STARTTLS, 465 = SSL (or set SMTP_SSL=1)
-    SMTP_USER=you@example.com
-    SMTP_PASSWORD=secret
-    MAIL_FROM="The Emery College <no-reply@theemeryschool.com>"
+    SMTP_HOST=smtp.gmail.com
+    SMTP_PORT=465             # 465 = SSL (587 STARTTLS is often blocked)
+    SMTP_USER=you@gmail.com
+    SMTP_PASSWORD=app-password
+    MAIL_FROM=you@gmail.com   # the authenticated sender address
 
 Without SMTP_HOST, messages are printed to the console (development only).
+The display name shown to recipients comes from the `brand` argument.
 """
 import os
+import re
 import smtplib
 import sys
 from email.message import EmailMessage
+from email.utils import formataddr
 from html import escape
 
 TIMEOUT = 15
@@ -20,47 +23,80 @@ TIMEOUT = 15
 def _auth(smtp):
     user, password = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASSWORD")
     if user:
-        smtp.login(user, password)
+        smtp.login(user, (password or "").replace(" ", ""))
 
 
-def _html(body):
+def _sender_address():
+    raw = os.environ.get("MAIL_FROM", "")
+    match = re.search(r"<([^>]+)>", raw)
+    return (match.group(1) if match else raw).strip() or os.environ.get("SMTP_USER", "")
+
+
+def _html(body, brand):
     """Wrap a plain-text body in a simple branded HTML shell."""
     paras = "".join(f"<p style='margin:0 0 14px'>{escape(p).replace(chr(10), '<br>')}</p>"
                     for p in body.split("\n\n") if p.strip())
     return f"""<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f4f7f5;font-family:Arial,Helvetica,sans-serif">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #dbe5de">
-  <div style="background:#0b241d;color:#ffffff;padding:18px 26px;font-size:18px;font-weight:bold">The Emery College</div>
+  <div style="background:#0b241d;color:#ffffff;padding:18px 26px;font-size:18px;font-weight:bold">{escape(brand)}</div>
   <div style="padding:26px;color:#1c2b26;font-size:15px;line-height:1.6">{paras}</div>
   <div style="padding:14px 26px;border-top:1px solid #dbe5de;color:#5d6f68;font-size:12px">
-    The Emery College &middot; Audu Road, East Legon Hills, Accra &middot; theemeryschool.com
+    {escape(brand)} &middot; Audu Road, East Legon Hills, Accra &middot; theemeryschool.com
   </div>
 </div></body></html>"""
 
 
-def send_mail(to, subject, body):
+def send_mail(to, subject, body, brand="The Emery College"):
     """Send an email (plain text + branded HTML). True on success, False on failure."""
     host = os.environ.get("SMTP_HOST")
-    sender = os.environ.get("MAIL_FROM", "no-reply@theemeryschool.com")
+    sender = formataddr((brand, _sender_address()))
+    user = os.environ.get("SMTP_USER", "")
     if not host:
         print(f"[mail:dev] To: {to}\nSubject: {subject}\n{body}")
         return True
-    port = int(os.environ.get("SMTP_PORT", "587"))
+    port = int(os.environ.get("SMTP_PORT", "465"))
     use_ssl = os.environ.get("SMTP_SSL") == "1" or port == 465
+    print(f"[mail:debug] sending via {host}:{port} (ssl={use_ssl}) "
+          f"user={user or '<none>'} from={sender} to={to}")
     msg = EmailMessage()
     msg["From"], msg["To"], msg["Subject"] = sender, to, subject
     msg.set_content(body)
-    msg.add_alternative(_html(body), subtype="html")
-    try:
-        if use_ssl:
-            with smtplib.SMTP_SSL(host, port, timeout=TIMEOUT) as smtp:
+    msg.add_alternative(_html(body, brand), subtype="html")
+
+    def deliver(p, ssl_mode):
+        if ssl_mode:
+            with smtplib.SMTP_SSL(host, p, timeout=TIMEOUT) as smtp:
                 _auth(smtp)
                 smtp.send_message(msg)
         else:
-            with smtplib.SMTP(host, port, timeout=TIMEOUT) as smtp:
+            with smtplib.SMTP(host, p, timeout=TIMEOUT) as smtp:
+                smtp.set_debuglevel(1)
                 smtp.starttls()
                 _auth(smtp)
                 smtp.send_message(msg)
+
+    try:
+        deliver(port, use_ssl)
+        print("[mail:debug] authenticated")
+        print(f"[mail:debug] sent OK to {to}")
         return True
     except Exception as exc:
-        print(f"[mail:error] failed to send to {to}: {exc}", file=sys.stderr)
+        # Some networks drop STARTTLS on 587 — fall back to implicit SSL on 465.
+        if port != 465:
+            print(f"[mail:debug] {port} failed ({exc!r}); retrying on 465/SSL", file=sys.stderr)
+            try:
+                deliver(465, True)
+                print(f"[mail:debug] sent OK to {to} via 465 fallback")
+                return True
+            except Exception as exc2:
+                exc = exc2
+        print(f"[mail:error] failed to send to {to}: {exc!r}", file=sys.stderr)
         return False
+
+
+def notify_admin(subject, body, brand="The Emery College"):
+    """Email a staff notification (form submissions) to NOTIFY_EMAIL."""
+    to = os.environ.get("NOTIFY_EMAIL", "edu@theemeryschool.com").strip()
+    if not to:
+        return False
+    return send_mail(to, subject, body, brand=brand)

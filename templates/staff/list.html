@@ -9,11 +9,19 @@
   </div>
 </div>
 
+<div class="flex items-center gap-2.5 flex-wrap mb-3 text-[15px]">
+  <span class="font-bold text-muted">Intake:</span>
+  <a class="px-3.5 py-1.5 rounded-full border border-line bg-white text-body font-semibold text-[13.5px] hover:border-pine-600 hover:text-pine-800 hover:no-underline {% if not request.args.get('intake') %}bg-pine-800 border-pine-800 text-white{% endif %}" href="?{% if request.args.get('programme') %}programme={{ request.args.get('programme') }}{% endif %}">All</a>
+  {% for key, label, count in intakes %}
+  <a class="px-3.5 py-1.5 rounded-full border border-line bg-white text-body font-semibold text-[13.5px] hover:border-pine-600 hover:text-pine-800 hover:no-underline {% if request.args.get('intake') == key %}bg-pine-800 border-pine-800 text-white{% endif %}" href="?intake={{ key }}{% if request.args.get('programme') %}&programme={{ request.args.get('programme') }}{% endif %}">{{ label }} <span class="text-muted">({{ count }})</span></a>
+  {% endfor %}
+</div>
+
 <div class="flex items-center gap-2.5 flex-wrap mb-[18px] text-[15px]">
   <span class="font-bold text-muted">Programme:</span>
-  <a class="px-3.5 py-1.5 rounded-full border border-line bg-white text-body font-semibold text-[13.5px] hover:border-pine-600 hover:text-pine-800 hover:no-underline {% if not request.args.get('programme') %}bg-pine-800 border-pine-800 text-white{% endif %}" href="?">All</a>
-  {% for c in ["WDD","FSD","CNI"] %}
-  <a class="px-3.5 py-1.5 rounded-full border border-line bg-white text-body font-semibold text-[13.5px] hover:border-pine-600 hover:text-pine-800 hover:no-underline {% if request.args.get('programme') == c %}bg-pine-800 border-pine-800 text-white{% endif %}" href="?programme={{ c }}">{{ c }}</a>
+  <a class="px-3.5 py-1.5 rounded-full border border-line bg-white text-body font-semibold text-[13.5px] hover:border-pine-600 hover:text-pine-800 hover:no-underline {% if not request.args.get('programme') %}bg-pine-800 border-pine-800 text-white{% endif %}" href="?{% if request.args.get('intake') %}intake={{ request.args.get('intake') }}{% endif %}">All</a>
+  {% for c in programmes %}
+  <a class="px-3.5 py-1.5 rounded-full border border-line bg-white text-body font-semibold text-[13.5px] hover:border-pine-600 hover:text-pine-800 hover:no-underline {% if request.args.get('programme') == c %}bg-pine-800 border-pine-800 text-white{% endif %}" href="?programme={{ c }}{% if request.args.get('intake') %}&intake={{ request.args.get('intake') }}{% endif %}">{{ c }} <span class="text-muted">({{ programme_counts.get(c, 0) }})</span></a>
   {% endfor %}
 </div>
 
@@ -23,6 +31,7 @@
       <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Reference</th>
       <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Applicant</th>
       <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Programme</th>
+      <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Intake</th>
       <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Eligibility</th>
       <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Status</th>
       <th class="text-left text-[11.5px] tracking-[0.08em] uppercase text-muted px-4 py-[13px] border-b-2 border-line bg-pine-50 whitespace-nowrap">Applied</th>
@@ -33,12 +42,13 @@
       <td class="px-4 py-[13px] border-b border-line align-top"><a href="{{ url_for('review.detail', app_id=a.id) }}"><strong>{{ a.reference }}</strong></a></td>
       <td class="px-4 py-[13px] border-b border-line align-top">{{ a.full_name }}<br><span class="text-[13.5px] text-muted">{{ a.email }}</span></td>
       <td class="px-4 py-[13px] border-b border-line align-top">{{ a.programme_code }}</td>
+      <td class="px-4 py-[13px] border-b border-line align-top text-[13.5px] whitespace-nowrap">{{ a.intake_label }}</td>
       <td class="px-4 py-[13px] border-b border-line align-top">{{ ui.eligibility_badge(a.eligibility) }}</td>
       <td class="px-4 py-[13px] border-b border-line align-top">{{ ui.status_badge(a.status) }}</td>
       <td class="px-4 py-[13px] border-b border-line align-top text-[13.5px] whitespace-nowrap">{{ a.created_at.strftime("%d %b %Y") }}</td>
     </tr>
     {% else %}
-    <tr><td colspan="6" class="px-4 py-[13px] border-b border-line align-top"><div class="text-center py-11 px-5 text-muted border-[1.5px] border-dashed border-line rounded-xl bg-white">No applications found.</div></td></tr>
+    <tr><td colspan="7" class="px-4 py-[13px] border-b border-line align-top"><div class="text-center py-11 px-5 text-muted border-[1.5px] border-dashed border-line rounded-xl bg-white">No applications found.</div></td></tr>
     {% endfor %}
     </tbody>
   </table>

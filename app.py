@@ -463,6 +463,22 @@ def create_app(config=None):
         for doc in record.documents:
             uploads[doc.kind].save(os.path.join(app.config["UPLOAD_DIR"], doc.stored_name))
         db.session.commit()
+        try:
+            from mailer import notify_admin
+            notify_admin(
+                f"New application {record.reference} — {record.programme_code} ({record.intake_label})",
+                f"A new application was submitted on the college website.\n\n"
+                f"Reference: {record.reference}\n"
+                f"Name: {record.full_name}\n"
+                f"Email: {record.email}\n"
+                f"Phone: {record.phone}\n"
+                f"Programme: {record.programme_code}\n"
+                f"Intake: {record.intake_label}\n"
+                f"Qualification: {record.qualification}\n\n"
+                "The application and supporting documents are available in the staff portal.",
+                brand="The Emery College")
+        except Exception:
+            pass
         return record.reference
 
     @app.errorhandler(404)

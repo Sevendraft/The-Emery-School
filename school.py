@@ -132,7 +132,18 @@ def enrol():
                 interests=selected, documents=stored_docs)
             db.session.add(enquiry)
             db.session.commit()
-            from mailer import send_mail
+            from mailer import send_mail, notify_admin
+            notify_admin(
+                f"New school enrolment {enquiry.reference} — {enquiry.child_name}",
+                f"A new enrolment enquiry was submitted on the school website.\n\n"
+                f"Reference: {enquiry.reference}\n"
+                f"Child: {enquiry.child_name} (born {enquiry.child_dob})\n"
+                f"Parent/Guardian: {enquiry.parent_name}\n"
+                f"Mobile: {enquiry.mobile}\n"
+                f"Email: {enquiry.email}\n"
+                f"Interests: {', '.join(enquiry.interests) or 'Not specified'}\n\n"
+                "The enquiry is available in the EMS school registry.",
+                brand="The Emery School International")
             send_mail(enquiry.email,
                       f"Enrolment received — {enquiry.reference}",
                       f"Hello {enquiry.parent_name},\n\n"
@@ -141,7 +152,8 @@ def enrol():
                       "Keep this reference safe — you will need it (with your mobile number "
                       "or email) to check your enrolment status:\n"
                       f"{url_for('school.status', _external=True)}\n\n"
-                      "Our admissions team will contact you shortly.\n\nThe Emery School International")
+                      "Our admissions team will contact you shortly.\n\nThe Emery School International",
+                      brand="The Emery School International")
             return render_template("school/done.html", reference=enquiry.reference,
                                    child_name=enquiry.child_name, email=enquiry.email)
 
@@ -180,5 +192,12 @@ def contact():
     db.session.add(ContactMessage(name=name[:150], email=email, phone=phone[:30] or None,
                                   message=message[:5000]))
     db.session.commit()
+    try:
+        from mailer import notify_admin
+        notify_admin("New message from the school website",
+                     f"Name: {name}\nEmail: {email}\nPhone: {phone or '-'}\n\n{message}",
+                     brand="The Emery School International")
+    except Exception:
+        pass
     flash("Thank you — your message has been received. We will get back to you soon.", "success")
     return redirect(url_for("school.home") + "#contact")

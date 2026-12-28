@@ -46,6 +46,17 @@ class Student(db.Model):
     status_note = db.Column(db.String(500), nullable=False, default="")
     status_changed_at = db.Column(db.DateTime, default=datetime.utcnow)
 
+    @property
+    def intake_label(self):
+        from calendar import month_name
+        if self.intake:
+            try:
+                y, m = (int(p) for p in self.intake.split("-"))
+                return f"{month_name[m]} {y}"
+            except Exception:
+                pass
+        return f"{self.intake_year} intake"
+
 class StudentLifecycleEvent(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.ForeignKey("student.id"), nullable=False, index=True)

@@ -141,6 +141,18 @@ document.getElementById('school-menu-btn').addEventListener('click', function ()
   m.classList.toggle('open');
   this.setAttribute('aria-expanded', m.classList.contains('open'));
 });
+// Scroll-reveal animations (same behaviour as the live site)
+(function () {
+  var targets = document.querySelectorAll('main section > .container, main section > .college-promo-card, .footer-grid > .footer-card');
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  targets.forEach(function (el) { el.classList.add('reveal'); });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); }
+    });
+  }, { threshold: 0.12 });
+  targets.forEach(function (el) { io.observe(el); });
+})();
 </script>
 </body>
 </html>

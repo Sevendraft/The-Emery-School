@@ -155,6 +155,13 @@ def contact():
             db.session.add(ContactMessage(name=name, email=email, phone=phone or None,
                                           message=message))
             db.session.commit()
+            try:
+                from mailer import notify_admin
+                notify_admin("New message from the college website",
+                             f"Name: {name}\nEmail: {email}\nPhone: {phone or '-'}\n\n{message}",
+                             brand="The Emery College")
+            except Exception:
+                pass
             flash("Thank you — your message has been received. We will respond shortly.", "success")
             return redirect(url_for("public.contact") + "#sent")
     return render_template("public/contact.html")

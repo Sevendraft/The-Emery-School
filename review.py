@@ -202,15 +202,30 @@ def audit_log():
 @login_required
 @admissions_only
 def applications():
+    from sqlalchemy import func
+    from admissions_models import intake_label
     query = Application.query
     programme = request.args.get("programme")
     if programme:
         query = query.filter_by(programme_code=programme)
+    intake = request.args.get("intake", "").strip()
+    if intake:
+        query = query.filter(Application.intake == intake)
     apps, page, pages, total = paginate(
         query.order_by(Application.created_at.desc()),
         request.args.get("page", 1, type=int))
+    intake_counts = dict(db.session.query(Application.intake, func.count(Application.id))
+                         .group_by(Application.intake).all())
+    intakes = sorted(((k, intake_label(k), v) for k, v in intake_counts.items() if k),
+                     key=lambda x: x[0])
+    from models import Programme
+    programme_counts = dict(db.session.query(Application.programme_code, func.count(Application.id))
+                            .group_by(Application.programme_code).all())
+    programmes = sorted(programme_counts)
     return render_template("staff/list.html",
                            applications=apps, page=page, pages=pages, total=total,
+                           intakes=intakes, programmes=programmes,
+                           programme_counts=programme_counts,
                            page_link=page_url("review.applications"))
 
 ENQUIRY_STATUSES = {"new", "contacted", "enrolled", "closed"}
@@ -282,10 +297,14 @@ def messages():
                            page_link=page_url("review.messages"))
 
 def offer_problem(application):
-    offered = Application.query.filter_by(
-        programme_code=application.programme_code,
-        intake_year=application.intake_year).filter(
-        Application.status.in_(["offered", "accepted"])).count()
+    q = Application.query.filter_by(
+        programme_code=application.programme_code).filter(
+        Application.status.in_(["offered", "accepted"]))
+    if application.intake:
+        q = q.filter(Application.intake == application.intake)
+    else:
+        q = q.filter(Application.intake_year == application.intake_year)
+    offered = q.count()
     if offered >= CAPACITY:
         return f"All {CAPACITY} places have been offered."
     return None

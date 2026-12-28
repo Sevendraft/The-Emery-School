@@ -967,7 +967,11 @@ def parent_register():
             parent.verification_expires=datetime.utcnow()+timedelta(minutes=15)
             db.session.commit()
             from mailer import send_mail
-            if send_mail(email,'Verify your Emery parent portal account',f"Your verification code is {code}. It expires in 15 minutes. If you did not request this account, please ignore this email."):
+            try:
+                from mailer import notify_admin
+                notify_admin('New EMS parent account registration',f"Name: {name}\nEmail: {email}\n\nA parent account was registered on the school portal (pending email verification).",brand='The Emery School International')
+            except Exception: pass
+            if send_mail(email,'Verify your Emery parent portal account',f"Your verification code is {code}. It expires in 15 minutes. If you did not request this account, please ignore this email.",brand='The Emery School International'):
                 session['pending_parent_email']=email
                 return redirect(url_for('school_system.parent_verify'))
             flash('We could not send the verification email. Contact the school office before trying again.','error')
@@ -1019,7 +1023,7 @@ def parent_forgot_password():
             parent.reset_requested_at=now
             db.session.commit()
             from mailer import send_mail
-            if send_mail(email,'Reset your Emery parent portal password',f"Your password reset code is {code}. It expires in 15 minutes and can be tried no more than five times. If you did not request this, ignore this email."):
+            if send_mail(email,'Reset your Emery parent portal password',f"Your password reset code is {code}. It expires in 15 minutes and can be tried no more than five times. If you did not request this, ignore this email.",brand='The Emery School International'):
                 session['pending_parent_reset']=email
             else:
                 parent.reset_hash=None; parent.reset_expires=None; parent.reset_attempts=0; db.session.commit()

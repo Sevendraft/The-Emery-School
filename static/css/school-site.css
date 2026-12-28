@@ -201,3 +201,38 @@ dl.kv dd{margin:0;font-weight:600;text-align:right}
 .college-promo-badge{flex:0 0 120px;width:120px;height:120px;border-radius:50%;background:#d8a7b1;color:#fff;display:flex;align-items:center;justify-content:center}
 .college-promo-badge svg{width:56px;height:56px}
 @media(max-width:800px){.college-promo-card{flex-direction:column;text-align:center;padding:36px 26px}.college-promo-text p{margin-left:auto;margin-right:auto}.college-promo-text .btn{display:inline-block}.college-promo-badge{display:none}}
+
+/* Enrol page two-column layout */
+.enrol-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
+.enrol-main{min-width:0}
+.enrol-side{display:flex;flex-direction:column;gap:20px;position:sticky;top:100px}
+.enrol-side-card{background:#fff;border:1px solid #eee;border-radius:16px;padding:24px;box-shadow:0 6px 20px #0000000d}
+.enrol-side-card h2{color:#d8a7b1;font-size:20px;margin:0 0 16px}
+.enrol-side-card p{color:#666;font-size:14px;line-height:1.6;margin:0 0 10px}
+.enrol-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.enrol-steps li{position:relative;padding-left:34px}
+.enrol-steps li::before{content:counter(step);counter-increment:step;position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#d8a7b1;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.enrol-steps{counter-reset:step}
+.enrol-steps strong{display:block;color:#333;font-size:14px}
+.enrol-steps span{color:#777;font-size:13px;line-height:1.5}
+.enrol-side-note{border-top:1px solid #f0e6e8;padding-top:12px!important;margin-top:12px!important;font-size:13px!important}
+@media(max-width:960px){.enrol-layout{grid-template-columns:1fr}.enrol-side{position:static;order:-1}.enrol-side-card{padding:18px}}
+
+/* Scroll reveal (matches live site) */
+.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* Interest picker chips */
+.interests-title{color:#d8a7b1;font-weight:700;font-size:15px;margin:0 0 14px}
+.interest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.interest-chip{position:relative;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #ecd9de;border-radius:12px;padding:12px 14px;cursor:pointer;font-size:14px;color:#444;transition:all .15s}
+.interest-chip:hover{border-color:#d8a7b1;background:#fdf6f8}
+.interest-chip input{position:absolute;opacity:0;pointer-events:none}
+.interest-chip span{flex:1}
+.interest-chip::before{content:"";flex:0 0 20px;width:20px;height:20px;border:2px solid #d8c3ca;border-radius:6px;position:relative;transition:all .15s}
+.interest-chip::after{content:"\2713";position:absolute;left:27px;top:50%;transform:translateY(-50%);color:#fff;font-size:13px;font-weight:700;opacity:0;transition:opacity .15s}
+.interest-chip:has(input:checked)::after{opacity:1}
+.interest-chip:has(input:checked){border-color:#d8a7b1;background:#fdf0f4;color:#7c4a58;font-weight:600}
+.interest-chip:has(input:checked)::before{background:#d8a7b1;border-color:#d8a7b1}
+@media(max-width:600px){.interest-grid{grid-template-columns:1fr 1fr}}

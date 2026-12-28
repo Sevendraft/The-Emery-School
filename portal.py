@@ -141,9 +141,10 @@ def register(app_id):
 @login_required
 def students():
     require("registry", "committee", "lecturer")
+    from admissions_models import intake_label
     q = request.args.get("q", "").strip()[:100]
     status = request.args.get("status", "").strip()
-    intake = request.args.get("intake", type=int)
+    intake = request.args.get("intake", "").strip()  # "2027-09" or legacy year "2027"
     programme_id = request.args.get("programme", type=int)
     filtered = bool(q or status or intake or programme_id
                     or request.args.get("all"))
@@ -152,9 +153,12 @@ def students():
         programme_counts = dict(db.session.query(
             Student.programme_id, func.count(Student.id))
             .group_by(Student.programme_id).all())
-        intake_counts = (db.session.query(Student.intake_year, func.count(Student.id))
-                         .group_by(Student.intake_year)
-                         .order_by(Student.intake_year.desc()).all())
+        intake_rows = (db.session.query(Student.intake, func.count(Student.id))
+                       .group_by(Student.intake).all())
+        intakes = sorted(
+            ((k or "", intake_label(k) if k else "Unspecified", v)
+             for k, v in intake_rows if k),
+            key=lambda x: x[0], reverse=True)
         status_counts = dict(db.session.query(
             Student.status, func.count(Student.id))
             .group_by(Student.status).all())
@@ -168,7 +172,7 @@ def students():
             total=Student.query.count(),
             dept_groups=dept_groups, ungrouped=ungrouped,
             programme_counts=programme_counts,
-            intakes=intake_counts, status_counts=status_counts)
+            intakes=intakes, status_counts=status_counts)
     query = Student.query
     if q:
         query = query.filter(or_(Student.full_name.ilike(f"%{q}%"),
@@ -176,7 +180,10 @@ def students():
     if status:
         query = query.filter(Student.status == status)
     if intake:
-        query = query.filter(Student.intake_year == intake)
+        if "-" in intake:
+            query = query.filter(Student.intake == intake)
+        else:
+            query = query.filter(Student.intake_year == int(intake))
     if programme_id:
         query = query.filter(Student.programme_id == programme_id)
     page = request.args.get("page", 1, type=int)
@@ -235,7 +242,10 @@ def students():
                        if q.lower() in s.full_name.lower()
                        or q.lower() in s.index_number.lower()]
         if intake:
-            visible = [s for s in visible if s.intake_year == intake]
+            if "-" in intake:
+                visible = [s for s in visible if s.intake == intake]
+            else:
+                visible = [s for s in visible if s.intake_year == int(intake)]
         if programme_id:
             visible = [s for s in visible if s.programme_id == programme_id]
         visible.sort(key=lambda s: s.index_number)
@@ -246,6 +256,9 @@ def students():
     return render_template("portal/students.html", students=students_list,
         q=q, status=status, intake=intake, programme=programme_id,
         programmes=Programme.query.order_by(Programme.name).all(),
+        intake_options=sorted({
+            (r.intake or f"{r.intake_year}-09"): intake_label(r.intake or f"{r.intake_year}-09")
+            for r in db.session.query(Student.intake, Student.intake_year).all()}.items()),
         lecturer_course=lecturer_course, lecturer_courses=lecturer_courses,
         page=page, pages=pages, total=total,
         page_link=page_url("portal.students"))

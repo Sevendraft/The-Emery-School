@@ -49,11 +49,11 @@
 
 <div class="grid md:grid-cols-2 gap-6">
   <section>
-    <h2 class="text-lg mb-1">By intake year</h2>
+    <h2 class="text-lg mb-1">By intake</h2>
     <div class="bg-white border border-line rounded-xl divide-y divide-line">
-      {% for year, count in intakes %}
-      <a href="{{ url_for('portal.students', intake=year) }}" class="flex items-center justify-between px-5 py-3.5 hover:bg-pine-50">
-        <span class="font-semibold">Intake {{ year }}</span>
+      {% for key, label, count in intakes %}
+      <a href="{{ url_for('portal.students', intake=key) }}" class="flex items-center justify-between px-5 py-3.5 hover:bg-pine-50">
+        <span class="font-semibold">{{ label }}</span>
         <span class="text-sm text-muted">{{ count }} student{{ "s" if count != 1 }}</span>
       </a>
       {% else %}<p class="px-5 py-4 text-muted">No students yet.</p>{% endfor %}
