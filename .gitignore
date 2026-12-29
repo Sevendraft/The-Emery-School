@@ -35,3 +35,4 @@ node_modules/
 # logs & OS
 *.log
 Thumbs.db
+passenger_wsgi.py
