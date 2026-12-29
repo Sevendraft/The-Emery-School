@@ -8,7 +8,7 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from admissions_models import ContactMessage, SchoolEnquiry
 from models import db
 
-school = Blueprint("school", __name__, url_prefix="/school")
+school = Blueprint("school", __name__)
 
 INTERESTS = ["Pre-School", "Primary School", "Homework Club", "Music Club",
              "Keyboard/Piano Lessons", "Coding Club", "Art and Crafts Club",
@@ -180,7 +180,7 @@ def status():
     return render_template("school/status.html", found=found, errors=errors,
                            reference=request.form.get("reference", "") if request.method == "POST" else "")
 
-@school.post("/contact")
+@school.post("/school-contact")
 def contact():
     name = request.form.get("name", "").strip()
     email = request.form.get("email", "").strip().lower()

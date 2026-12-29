@@ -489,19 +489,28 @@ def create_app(config=None):
     def server_error(_):
         return render_template("errors/500.html"), 500
 
-    @app.get("/")
-    def landing():
+    @app.get("/school")
+    @app.get("/school/")
+    def school_home_redirect():
         return redirect(url_for("school.home"))
+
+    @app.get("/school/enrol")
+    def school_enrol_redirect():
+        return redirect(url_for("school.enrol"))
+
+    @app.get("/school/status")
+    def school_status_redirect():
+        return redirect(url_for("school.status"))
 
     @app.get("/sitemap.xml")
     def sitemap():
         from flask import Response
         import programmes
-        urls = ["/college", "/about", "/about/founder", "/the-emery-college", "/news", "/contact", "/admissions",
+        urls = ["/", "/college", "/about", "/about/founder", "/the-emery-college", "/news", "/contact", "/admissions",
                 "/admissions/requirements", "/fees", "/international",
                 "/visit", "/handbook", "/student-life", "/academics", "/research",
-                "/library", "/careers", "/alumni", "/events", "/search", "/school/",
-                "/school/enrol", "/school/status", "/apply", "/programmes",
+                "/library", "/careers", "/alumni", "/events", "/search",
+                "/enrol", "/status", "/apply", "/programmes",
                 "/applicant/login", "/applicant/register", "/portal/login",
                 "/staff/login"] + [f"/programmes/{p[0]}" for p in programmes.PROGRAMMES]
         from institutional import ContentItem
