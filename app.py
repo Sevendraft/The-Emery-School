@@ -482,7 +482,7 @@ def create_app(config=None):
             log_path = Path(app.instance_path) / "error.log"
             log_path.parent.mkdir(parents=True, exist_ok=True)
             with log_path.open("a", encoding="utf-8") as fh:
-                fh.write(f"\n===== {datetime.now(timezone.utc).isoformat()} {request.method} {request.path} =====\n")
+                fh.write(f"\n===== v2 {datetime.now(timezone.utc).isoformat()} {request.method} {request.path} =====\n")
                 fh.write("".join(traceback.format_exception(type(exception), exception, exception.__traceback__)))
         except Exception:
             pass
