@@ -492,6 +492,22 @@ def create_app(config=None):
     def not_found(_):
         return render_template("errors/404.html"), 404
 
+    @app.errorhandler(Exception)
+    def catch_all(error):
+        db.session.rollback()
+        try:
+            import traceback
+            log_path = Path(app.instance_path) / "error.log"
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            with log_path.open("a", encoding="utf-8") as fh:
+                fh.write(f"\n===== v3 {datetime.now(timezone.utc).isoformat()} {request.method} {request.path} =====\n")
+                fh.write("".join(traceback.format_exception(type(error), error, error.__traceback__)))
+        except Exception:
+            pass
+        if isinstance(error, Exception) and getattr(error, "code", None) in (400, 401, 403, 404, 405, 413, 429):
+            return render_template("errors/500.html"), error.code
+        return render_template("errors/500.html"), 500
+
     @app.errorhandler(500)
     def server_error(error):
         db.session.rollback()
