@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from flask import Flask, redirect, render_template, request, session, url_for, g, flash
+from flask import Flask, redirect, render_template, request, session, url_for, g, flash, got_request_exception
 from flask.sessions import SecureCookieSessionInterface
 from flask_wtf import FlaskForm, CSRFProtect
 from flask_wtf.file import FileField, FileRequired
@@ -475,6 +475,18 @@ def create_app(config=None):
         except Exception:
             pass
         return record.reference
+
+    def _log_exception(sender, exception, **extra):
+        try:
+            import traceback
+            log_path = Path(app.instance_path) / "error.log"
+            log_path.parent.mkdir(parents=True, exist_ok=True)
+            with log_path.open("a", encoding="utf-8") as fh:
+                fh.write(f"\n===== {datetime.now(timezone.utc).isoformat()} {request.method} {request.path} =====\n")
+                fh.write("".join(traceback.format_exception(type(exception), exception, exception.__traceback__)))
+        except Exception:
+            pass
+    got_request_exception.connect(_log_exception, app)
 
     @app.errorhandler(404)
     def not_found(_):
