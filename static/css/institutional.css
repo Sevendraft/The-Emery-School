@@ -776,3 +776,6 @@ body{background:var(--em-canvas);color:var(--em-ink);font-family:Inter,system-ui
   .em-school-shell{width:calc(100% - 24px)}
   .em-school-header-actions a{display:none}
 }
+.college-current__note{margin-top:26px;padding:16px 20px;border:1px dashed var(--em-line);border-radius:12px;color:#6c776e;font-size:14px}
+.college-current__note p{margin:0}
+.college-expansion__grid article{min-height:auto;padding:22px 25px}

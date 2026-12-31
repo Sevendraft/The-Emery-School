@@ -7,7 +7,7 @@
   <div class="relative max-w-[1160px] mx-auto px-6 pt-[64px] pb-[52px]">
     <div class="text-[13px] font-bold tracking-[0.16em] uppercase text-gold-600 mb-4"><a class="text-gold-600 hover:text-gold-500" href="{{ url_for('public.home') }}">Home</a> / Academic Calendar</div>
     <h1 class="text-ink text-[clamp(2rem,4vw,3rem)] mb-[0.3em]">Academic calendar</h1>
-    <p class="text-[1.15rem] text-body max-w-[640px] m-0">{{ cal.title }} — key dates for registration, teaching, examinations and results.</p>
+    <p class="text-[1.15rem] text-body max-w-[640px] m-0">{{ cal.title }} — admission intake dates for the academic year.</p>
   </div>
 </section>
 {% endblock %}
@@ -52,7 +52,7 @@
 
   <div class="form-card bg-white border border-line rounded-xl p-[30px] shadow-[0_1px_2px_rgba(17,24,39,0.06),0_1px_6px_rgba(17,24,39,0.05)]">
     <h2>Questions about dates?</h2>
-    <p class="text-body">Registration deadlines, examination timetables and resit periods are published on the student portal and by official announcement. For anything urgent, contact the <a href="{{ url_for('public.contact') }}">Registry through the contact page</a>.</p>
+    <p class="text-body">The detailed academic calendar — registration, teaching, examination and results dates — is published on the student portal and by official announcement. For anything urgent, contact the <a href="{{ url_for('public.contact') }}">Registry through the contact page</a>.</p>
   </div>
 </div>
 {% endblock %}

@@ -193,6 +193,8 @@ img { border-radius: 0 !important; }
           <a href="{{ url_for('public.college') }}">College overview</a>
           <a href="{{ url_for('public.programme_directory') }}">All programmes</a>
           {% for p in ['WDD','FSD','CNI','CMR','DAM','CDF'] %}<a href="{{ url_for('public.programme', code=p) }}">{{ p }}</a>{% endfor %}
+          <span class="em-menu-heading">Sister institution</span>
+          <a href="{{ url_for('school.home') }}">The Emery School International</a>
         </div>
       </div>
       <div class="em-nav-group">
@@ -219,7 +221,7 @@ img { border-radius: 0 !important; }
   <div id="mobile-nav" class="em-mobile-nav" hidden>
     <a href="{{ url_for('public.home') }}">Home</a>
     <details><summary>About</summary><a href="{{ url_for('public.about') }}">Institutional overview</a><a href="{{ url_for('public.founder') }}">About the Founder</a><a href="{{ url_for('public.visit') }}">Visit the campus</a><a href="{{ url_for('public.student_life') }}">Student life</a><a href="{{ url_for('public.contact') }}">Contact</a></details>
-    <details><summary>Study</summary><a href="{{ url_for('public.college') }}">The Emery College</a><a href="{{ url_for('public.programme_directory') }}">College programmes</a></details>
+    <details><summary>Study</summary><a href="{{ url_for('public.college') }}">The Emery College</a><a href="{{ url_for('public.programme_directory') }}">College programmes</a><a href="{{ url_for('school.home') }}">The Emery School International</a></details>
     <details><summary>Admissions</summary><a href="{{ url_for('public.admissions') }}">How to apply</a><a href="{{ url_for('public.requirements') }}">Entry requirements</a><a href="{{ url_for('public.fees') }}">Fees &amp; payment</a><a href="{{ url_for('public.academic_calendar') }}">Academic calendar</a><a href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Track an application</a></details>
     <a href="{{ url_for('public.news') }}">News &amp; events</a><a href="{{ url_for('public.contact') }}">Contact</a><a href="{{ url_for('public.site_search') }}">Search the website</a>
     <div class="em-mobile-portals"><a href="{{ url_for('applicant.login') }}" target="_blank" rel="noopener noreferrer">Applicant portal</a><a href="{{ url_for('portal.login') }}" target="_blank" rel="noopener noreferrer">College Student Portal</a><a href="{{ url_for('review.login') }}" target="_blank" rel="noopener noreferrer">Staff portal</a></div>
@@ -313,6 +315,7 @@ if ('IntersectionObserver' in window) {
           <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.handbook') }}">Student Handbook</a></li>
           <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('public.student_life') }}">Student Life</a></li>
           <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('apply') }}">Apply Now</a></li>
+          <li class="mb-[9px] text-[15px]"><a class="text-pine-300 hover:text-white hover:no-underline" href="{{ url_for('school.home') }}">The Emery School International</a></li>
         </ul>
       </div>
       <div>
