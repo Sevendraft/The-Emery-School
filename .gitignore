@@ -13,9 +13,9 @@ instance/uploads/*
 .DS_Store
 
 # scratch / temporary check scripts
-_*.py
-_*.txt
-_*.html
+# _*.py
+# _*.txt
+# _*.html
 
 # databases (any location)
 *.db

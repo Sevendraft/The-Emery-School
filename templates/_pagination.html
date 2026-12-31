@@ -1,0 +1,18 @@
+{% if pages is defined and pages > 1 %}
+{% set win = 2 %}
+{% set start = [1, page - win]|max %}
+{% set end = [pages, page + win]|min %}
+<div class="flex items-center justify-between mt-4 text-sm flex-wrap gap-2">
+  <span class="text-muted">Page {{ page }} of {{ pages }} · {{ total }} total</span>
+  <div class="flex gap-1 flex-wrap items-center">
+    {% if page > 1 %}<a class="px-3 py-1.5 border border-line rounded-lg hover:bg-pine-50" href="{{ page_link(page - 1) }}">←</a>{% endif %}
+    {% if start > 1 %}<a class="px-3 py-1.5 border border-line rounded-lg hover:bg-pine-50" href="{{ page_link(1) }}">1</a>{% if start > 2 %}<span class="text-muted px-1">…</span>{% endif %}{% endif %}
+    {% for p in range(start, end + 1) %}
+      {% if p == page %}<span class="px-3 py-1.5 bg-pine-700 text-white rounded-lg font-semibold">{{ p }}</span>
+      {% else %}<a class="px-3 py-1.5 border border-line rounded-lg hover:bg-pine-50" href="{{ page_link(p) }}">{{ p }}</a>{% endif %}
+    {% endfor %}
+    {% if end < pages %}{% if end < pages - 1 %}<span class="text-muted px-1">…</span>{% endif %}<a class="px-3 py-1.5 border border-line rounded-lg hover:bg-pine-50" href="{{ page_link(pages) }}">{{ pages }}</a>{% endif %}
+    {% if page < pages %}<a class="px-3 py-1.5 border border-line rounded-lg hover:bg-pine-50" href="{{ page_link(page + 1) }}">→</a>{% endif %}
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block site_header %}{% endblock %}
+{% block main_class %}em-school-container{% endblock %}
+{% block body %}
+{% set is_parent = request.path.startswith('/school-portal/parent') %}
+{% set is_student = request.path.startswith('/school-portal/student') and not request.path.startswith('/school-portal/student-accounts') %}
+{% set student_logged_in = g.get('student_account') is not none %}
+{% set parent_logged_in = g.get('parent') is not none %}
+{% set is_staff = not is_parent and not is_student %}
+<header class="em-school-header">
+  <div class="em-school-header-inner">
+    <a class="em-school-brand" href="{{ url_for('school_system.student_dashboard') if student_logged_in else (url_for('school_system.student_login') if is_student else (url_for('school_system.parent_dashboard') if parent_logged_in else (url_for('school_system.dashboard') if is_staff else url_for('school_system.parent_login')))) }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="The Emery School International crest">
+      <span><strong>The Emery School International</strong></span>
+    </a>
+    <div class="em-school-title"><span>{{ 'STUDENT SERVICES' if is_student else ('FAMILY SERVICES' if is_parent else 'SCHOOL ADMINISTRATION') }}</span><strong>{{ 'Student Portal' if is_student else ('Parent Portal' if is_parent else ('School Academic Registry' if g.staff and g.staff.role == 'school_registry' else ('Teacher Portal' if g.staff and g.staff.role == 'school_teacher' else 'School Management'))) }}</strong></div>
+    <div class="em-school-header-actions">
+      {% if is_staff %}<button type="button" class="em-side-toggle" id="em-side-toggle" aria-label="Toggle sidebar" aria-expanded="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>{% endif %}
+      <a href="{{ url_for('school.home') }}">School website</a>
+      {% if student_logged_in %}<form method="post" action="{{ url_for('school_system.student_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>{% elif parent_logged_in %}<form method="post" action="{{ url_for('school_system.parent_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>{% elif is_staff and g.staff %}<form method="post" action="{{ url_for('review.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>{% endif %}
+    </div>
+  </div>
+</header>
+
+{% if is_staff %}
+{% set role = g.staff.role if g.staff else '' %}
+<div class="em-school-shell" id="em-school-shell">
+  <aside class="em-school-sidebar" id="em-school-sidebar" aria-label="School portal menu">
+    <div class="em-side-scroll">
+      <nav class="em-side-nav">
+        <a class="em-side-link {{ 'active' if request.endpoint == 'school_system.dashboard' else '' }}" href="{{ url_for('school_system.dashboard') }}" title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a>
+        {% if role == 'school_teacher' %}
+        <a class="em-side-link {{ 'active' if request.endpoint == 'school_system.teacher_profile' else '' }}" href="{{ url_for('school_system.teacher_profile') }}" title="My profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg><span>My profile</span></a>
+        {% endif %}
+        <details class="em-side-group" open>
+          <summary data-label="Academics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>Academics</span><i class="em-side-caret"></i></summary>
+          <div class="em-side-sub">
+            <a class="{{ 'active' if request.endpoint == 'school_system.classes' else '' }}" href="{{ url_for('school_system.classes') }}">Classes</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.pupils' else '' }}" href="{{ url_for('school_system.pupils') }}">Pupils</a>
+            <a class="{{ 'active' if request.endpoint in ['school_system.assessments','school_system.marks'] else '' }}" href="{{ url_for('school_system.assessments') }}">Assessments</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.timetable' else '' }}" href="{{ url_for('school_system.timetable') }}">Timetable</a>
+            <a href="{{ url_for('school_system.lesson_plans') }}">Weekly lesson plans</a>
+            <a href="{{ url_for('school_system.assignments') }}">Assignments</a>
+          </div>
+        </details>
+        {% if role == 'school_registry' %}
+        <details class="em-side-group">
+          <summary data-label="Administration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg><span>Administration</span><i class="em-side-caret"></i></summary>
+          <div class="em-side-sub">
+            <a class="{{ 'active' if request.endpoint == 'school_system.registry_overview' else '' }}" href="{{ url_for('school_system.registry_overview') }}">Registry overview</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.student_accounts' else '' }}" href="{{ url_for('school_system.student_accounts') }}">Student accounts</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.teachers' else '' }}" href="{{ url_for('school_system.teachers') }}">Teachers</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.academic_years' else '' }}" href="{{ url_for('school_system.academic_years') }}">Academic years</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.fees' else '' }}" href="{{ url_for('school_system.fees') }}">Fees</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.announcements' else '' }}" href="{{ url_for('school_system.announcements') }}">Announcements</a>
+            <a class="{{ 'active' if request.endpoint == 'school_system.message_inbox' else '' }}" href="{{ url_for('school_system.message_inbox') }}">Parent messages</a>
+          </div>
+        </details>
+        {% endif %}
+        <a class="em-side-link em-side-exit" href="{{ url_for('school.home') }}" title="Main website"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>School website</span></a>
+      </nav>
+    </div>
+    <div class="em-side-footer">
+      <div class="em-side-user">
+        <span class="em-side-avatar">{{ (g.staff.display_name if g.staff else 'S')[:1]|upper }}</span>
+        <span class="em-side-user-text"><strong>{{ g.staff.display_name if g.staff else 'Staff' }}</strong><small>{{ {'school_registry':'School Registry','school_teacher':'Teacher'}.get(role, role|replace('_',' ')|title) }}</small></span>
+      </div>
+    </div>
+  </aside>
+  <div class="em-side-backdrop" id="em-side-backdrop"></div>
+  <div class="em-school-content">
+{% else %}
+<div class="em-school-main">
+  <nav class="em-school-nav" aria-label="School portal navigation">
+    {% if is_student %}
+      {% if student_logged_in %}<a class="active" href="{{ url_for('school_system.student_dashboard') }}">My dashboard</a>{% else %}<a class="active" href="{{ url_for('school_system.student_login') }}">Student sign in</a>{% endif %}
+      <a href="{{ url_for('school.home') }}">School website</a>
+    {% else %}
+      {% if parent_logged_in %}
+        <a class="{{ 'active' if request.endpoint == 'school_system.parent_dashboard' else '' }}" href="{{ url_for('school_system.parent_dashboard') }}">Overview</a>
+        <a class="{{ 'active' if request.endpoint == 'school_system.parent_messages' else '' }}" href="{{ url_for('school_system.parent_messages') }}">Contact the school</a>
+        <a href="{{ url_for('school_system.parent_login') }}">Sign out / switch account</a>
+      {% else %}
+        <a class="{{ 'active' if request.endpoint == 'school_system.parent_login' else '' }}" href="{{ url_for('school_system.parent_login') }}">Sign in</a>
+        <a class="{{ 'active' if request.endpoint == 'school_system.parent_register' else '' }}" href="{{ url_for('school_system.parent_register') }}">Create account</a>
+        <a class="{{ 'active' if request.endpoint == 'school_system.parent_forgot_password' else '' }}" href="{{ url_for('school_system.parent_forgot_password') }}">Forgot password</a>
+      {% endif %}
+    {% endif %}
+  </nav>
+{% endif %}
+  {% with messages=get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="mb-4 p-3 border {{ 'border-red-300 bg-red-50' if category=='error' else 'border-green-300 bg-green-50' }}">{{ message }}</div>{% endfor %}{% endwith %}
+  {% block school_content %}{% endblock %}
+{% if is_staff %}
+  </div>
+</div>
+{% else %}
+</div>
+{% endif %}
+{% if is_staff %}
+<script>
+(function () {
+  var shell = document.getElementById('em-school-shell');
+  var sidebar = document.getElementById('em-school-sidebar');
+  var backdrop = document.getElementById('em-side-backdrop');
+  var toggle = document.getElementById('em-side-toggle');
+  try { if (localStorage.getItem('em-side-collapsed') === '1') shell.classList.add('side-collapsed'); } catch (e) {}
+  function sync() {
+    var collapsed = shell.classList.contains('side-collapsed');
+    if (toggle) toggle.setAttribute('aria-expanded', String(!collapsed));
+    try { localStorage.setItem('em-side-collapsed', collapsed ? '1' : '0'); } catch (e) {}
+  }
+  var mq = window.matchMedia('(max-width: 1020px)');
+  if (toggle) toggle.addEventListener('click', function () {
+    if (mq.matches) { shell.classList.toggle('side-open'); }
+    else { shell.classList.toggle('side-collapsed'); sync(); }
+  });
+  if (backdrop) backdrop.addEventListener('click', function () { shell.classList.remove('side-open'); });
+  // auto-open the group containing the active link
+  document.querySelectorAll('.em-side-group').forEach(function (g) {
+    if (g.querySelector('a.active')) g.open = true;
+  });
+  // collapsed rail: clicking a group icon expands the sidebar
+  document.querySelectorAll('.em-side-group>summary').forEach(function (s) {
+    s.addEventListener('click', function (e) {
+      if (shell.classList.contains('side-collapsed') && !mq.matches) {
+        e.preventDefault();
+        shell.classList.remove('side-collapsed'); sync();
+      }
+    });
+  });
+  // mobile drawer: close after navigating
+  document.querySelectorAll('.em-side-link, .em-side-sub a').forEach(function (a) {
+    a.addEventListener('click', function () { if (mq.matches) shell.classList.remove('side-open'); });
+  });
+  sync();
+})();
+</script>
+{% endif %}
+{% endblock %}
+{% block site_footer %}{% endblock %}

@@ -1,0 +1,26 @@
+{# Shared display helpers — emit Tailwind utility classes #}
+{% macro status_badge(status) %}
+  {% set base = "inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 border border-transparent rounded-full whitespace-nowrap badge-dot" %}
+  {% set m = {
+    "submitted":      ("bg-pine-50 text-pine-600 border-pine-200", "Submitted"),
+    "under_review":   ("bg-[#e8f0f7] text-[#2c567e] border-[#c3d8ec]", "Under review"),
+    "offered":        ("bg-gold-100 text-gold-600 border-[#e8d9a8]", "Offered"),
+    "accepted":       ("bg-[#e7f5ec] text-[#146c3f] border-[#bfe3cc]", "Accepted"),
+    "declined":       ("bg-[#fbeaea] text-[#a12424] border-[#f0c9c9]", "Declined"),
+    "offer_declined": ("bg-pine-50 text-pine-600 border-pine-200", "Offer declined"),
+  } %}
+  {% set cls, label = m.get(status, ("bg-pine-50 text-pine-600 border-pine-200", status|replace("_", " ")|capitalize)) %}
+  <span class="{{ base }} {{ cls }}">{{ label }}</span>
+{% endmacro %}
+
+{% macro eligibility_badge(e) %}
+  {% set base = "inline-flex items-center gap-1.5 text-[11.5px] font-extrabold tracking-[0.06em] uppercase px-[11px] py-1 border border-transparent rounded-full whitespace-nowrap badge-dot" %}
+  {% set m = {
+    "meets_requirements":      ("bg-[#e7f5ec] text-[#146c3f] border-[#bfe3cc]", "Meets requirements"),
+    "mature_route":            ("bg-[#e8f0f7] text-[#2c567e] border-[#c3d8ec]", "Mature route"),
+    "manual_review":           ("bg-[#fdf3e0] text-[#8a5a10] border-[#ecd9ac]", "Manual review"),
+    "does_not_appear_to_meet": ("bg-[#fbeaea] text-[#a12424] border-[#f0c9c9]", "Below requirements"),
+  } %}
+  {% set cls, label = m.get(e, ("bg-pine-50 text-pine-600 border-pine-200", e|replace("_", " ")|capitalize)) %}
+  <span class="{{ base }} {{ cls }}">{{ label }}</span>
+{% endmacro %}

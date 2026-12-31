@@ -1,0 +1,10 @@
+<header class="em-portal-header">
+  <div class="em-portal-header-inner">
+    <a class="em-portal-brand" href="{{ url_for('public.home') }}">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="The Emery College crest">
+      <span><strong>The Emery College</strong><small>Institutional Portal</small></span>
+    </a>
+    <div class="em-portal-heading"><span class="em-portal-kicker">THE EMERY COLLEGE</span><strong>{{ portal_label }}</strong></div>
+    <a class="em-portal-back" href="{{ url_for('public.home') }}"><span>←</span> College website</a>
+  </div>
+</header>
