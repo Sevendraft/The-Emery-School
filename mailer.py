@@ -35,9 +35,10 @@ def _log_mail(level, text):
 
 
 def _auth(smtp):
-    user, password = os.environ.get("SMTP_USER"), os.environ.get("SMTP_PASSWORD")
+    user = (os.environ.get("SMTP_USER") or "").strip().strip('"').strip("'")
+    password = (os.environ.get("SMTP_PASSWORD") or "").strip().strip('"').strip("'").replace(" ", "")
     if user:
-        smtp.login(user, (password or "").replace(" ", ""))
+        smtp.login(user, password)
 
 
 def _sender_address():
