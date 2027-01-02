@@ -13,11 +13,25 @@ import os
 import re
 import smtplib
 import sys
+from datetime import datetime, timezone
 from email.message import EmailMessage
 from email.utils import formataddr
 from html import escape
 
 TIMEOUT = 15
+
+
+def _log_mail(level, text):
+    """Append mail diagnostics to instance/mail.log (readable via cPanel)."""
+    try:
+        from flask import current_app, has_app_context
+        base = current_app.instance_path if has_app_context() else os.path.join(os.getcwd(), "instance")
+        os.makedirs(base, exist_ok=True)
+        stamp = datetime.now(timezone.utc).isoformat()
+        with open(os.path.join(base, "mail.log"), "a", encoding="utf-8") as fh:
+            fh.write(f"[{stamp}] {level}: {text}\n")
+    except Exception:
+        pass
 
 
 def _auth(smtp):
@@ -53,9 +67,11 @@ def send_mail(to, subject, body, brand="The Emery College"):
     user = os.environ.get("SMTP_USER", "")
     if not host:
         print(f"[mail:dev] To: {to}\nSubject: {subject}\n{body}")
+        _log_mail("dev-no-smtp", f"SMTP_HOST not set; would send to={to} subject={subject!r}")
         return True
     port = int(os.environ.get("SMTP_PORT", "465"))
     use_ssl = os.environ.get("SMTP_SSL") == "1" or port == 465
+    _log_mail("attempt", f"via {host}:{port} ssl={use_ssl} user={user or '<none>'} from={sender} to={to}")
     print(f"[mail:debug] sending via {host}:{port} (ssl={use_ssl}) "
           f"user={user or '<none>'} from={sender} to={to}")
     msg = EmailMessage()
@@ -79,18 +95,22 @@ def send_mail(to, subject, body, brand="The Emery College"):
         deliver(port, use_ssl)
         print("[mail:debug] authenticated")
         print(f"[mail:debug] sent OK to {to}")
+        _log_mail("sent", f"to={to} subject={subject!r}")
         return True
     except Exception as exc:
         # Some networks drop STARTTLS on 587 — fall back to implicit SSL on 465.
         if port != 465:
             print(f"[mail:debug] {port} failed ({exc!r}); retrying on 465/SSL", file=sys.stderr)
+            _log_mail("retry", f"port {port} failed ({exc!r}); retrying 465/SSL")
             try:
                 deliver(465, True)
                 print(f"[mail:debug] sent OK to {to} via 465 fallback")
+                _log_mail("sent", f"to={to} subject={subject!r} via 465 fallback")
                 return True
             except Exception as exc2:
                 exc = exc2
         print(f"[mail:error] failed to send to {to}: {exc!r}", file=sys.stderr)
+        _log_mail("error", f"to={to} subject={subject!r} error={exc!r}")
         return False
 
 
